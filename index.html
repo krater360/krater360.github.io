@@ -806,9 +806,9 @@ function isValidAdminCode(raw) {
   const firstFour = Number(s.slice(0, 4));
   const lastFour = Number(s.slice(8, 12));
   return (
-    sumAll === 51 &&
+    sumAll === 49 &&
     evenSum === 29 &&
-    oddSum === 22 &&
+    oddSum === 20 &&
     firstFour + lastFour === 10392 &&
     s.charAt(2) === "7" &&
     s.charAt(7) === "9"
