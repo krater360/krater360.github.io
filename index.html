@@ -47,7 +47,8 @@
       -webkit-touch-callout: none;
     }
     body.k360-protected input,
-    body.k360-protected textarea {
+    body.k360-protected textarea,
+    body.k360-protected select {
       -webkit-user-select: text;
       -moz-user-select: text;
       -ms-user-select: text;
@@ -303,6 +304,7 @@
       font-weight: 900;
       border-bottom: 2px solid #f1e4e4;
       padding-bottom: 10px;
+      scroll-margin-top: 24px;
     }
     .news-date { font-size: 12px; color: #ffe8e8; font-weight: 700; }
     .news-body {
@@ -362,8 +364,9 @@
       font-size: 13px;
       cursor: pointer;
     }
+    .btn-edit-post,
     .btn-delete-post {
-      background: #37474f;
+      background: #1565c0;
       color: #fff;
       border: none;
       padding: 7px 12px;
@@ -372,7 +375,68 @@
       cursor: pointer;
       display: none;
     }
+    .btn-delete-post { background: #37474f; }
+    body.admin-mode .btn-edit-post,
     body.admin-mode .btn-delete-post { display: inline-block; }
+
+    /* لوحة تعديل الأخبار للإدارة */
+    .k360-admin-editor {
+      display: none;
+      background: #ffffff;
+      border-radius: 14px;
+      padding: 18px;
+      margin: 20px auto;
+      box-shadow: var(--shadow);
+      border: 2px solid #0d47a1;
+    }
+    body.admin-mode .k360-admin-editor { display: block; }
+    .k360-admin-editor h3 {
+      margin: 0 0 12px;
+      color: #0d47a1;
+      font-size: 18px;
+    }
+    .k360-admin-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .k360-admin-grid select,
+    .k360-admin-grid input,
+    .k360-admin-grid textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 14px;
+    }
+    .k360-admin-grid textarea { min-height: 110px; resize: vertical; }
+    .k360-admin-btns {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 4px;
+    }
+    .btn-save-edit {
+      background: #1b5e20;
+      color: #fff;
+      border: none;
+      padding: 9px 18px;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-cancel-edit {
+      background: #64748b;
+      color: #fff;
+      border: none;
+      padding: 9px 14px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
 
     .site-mail-box {
       background: #ffffff;
@@ -492,6 +556,37 @@
   </div>
 
   <main class="container">
+    <section class="k360-admin-editor" id="k360EditPanel" aria-label="تعديل الخبر">
+      <h3>✏️ صفحة تعديل الخبر (لوحة الإدارة)</h3>
+      <div class="k360-admin-grid">
+        <div>
+          <label for="editPostSelect" style="display:block; font-size:12px; font-weight:700; margin-bottom:4px;">اختر الخبر المراد تعديله</label>
+          <select id="editPostSelect" onchange="onSelectPostToEdit()"></select>
+        </div>
+        <div>
+          <label for="editPostTitle" style="display:block; font-size:12px; font-weight:700; margin-bottom:4px;">عنوان الخبر</label>
+          <input type="text" id="editPostTitle" placeholder="عنوان الخبر">
+        </div>
+        <div>
+          <label for="editPostDate" style="display:block; font-size:12px; font-weight:700; margin-bottom:4px;">التاريخ</label>
+          <input type="text" id="editPostDate" placeholder="مثال: 2 ديسمبر 2026">
+        </div>
+        <div>
+          <label for="editPostImg" style="display:block; font-size:12px; font-weight:700; margin-bottom:4px;">رابط الصورة (اختياري)</label>
+          <input type="text" id="editPostImg" placeholder="https://...">
+        </div>
+        <div>
+          <label for="editPostBody" style="display:block; font-size:12px; font-weight:700; margin-bottom:4px;">نص الخبر</label>
+          <textarea id="editPostBody" placeholder="اكتب تفاصيل الخبر هنا..."></textarea>
+        </div>
+        <div class="k360-admin-btns">
+          <button type="button" class="btn-save-edit" onclick="savePostEdit()">💾 حفظ التعديلات</button>
+          <button type="button" class="btn-cancel-edit" onclick="closeEditPanel()">إغلاق</button>
+        </div>
+        <div class="mail-status" id="editPostStatus"></div>
+      </div>
+    </section>
+
     <section id="newsFeed">
       <p style="text-align:center; color:#475569;">جاري تحميل الأخبار...</p>
     </section>
@@ -536,6 +631,8 @@ const DB_URL = "https://krater360-2019f-default-rtdb.firebaseio.com";
 const CACHE_POSTS_KEY = "k360_cached_posts_v3";
 const CACHE_VIEWS_KEY = "k360_cached_views_v3";
 const CACHE_ADS_KEY = "k360_cached_ads_v3";
+const ADMIN_PASS_DIGEST = "b77b3d17e58cb3e24e046f02a2e554d1be751fdbf46a64c225bb74a237c3389b";
+let currentPostsMap = {};
 
 function escapeText(str) {
   return String(str || "")
@@ -555,30 +652,30 @@ function fetchWithTimeout(url, ms = 8000) {
     })
     .finally(() => clearTimeout(timer));
 }
-
 function enableCopyAndImageProtection() {
   document.addEventListener("contextmenu", e => {
-    if (!e.target.closest("input, textarea")) e.preventDefault();
+    if (!e.target.closest("input, textarea, select")) e.preventDefault();
   });
   document.addEventListener("copy", e => {
-    if (!e.target.closest("input, textarea")) e.preventDefault();
+    if (!e.target.closest("input, textarea, select")) e.preventDefault();
   });
   document.addEventListener("cut", e => {
-    if (!e.target.closest("input, textarea")) e.preventDefault();
+    if (!e.target.closest("input, textarea, select")) e.preventDefault();
   });
   document.addEventListener("selectstart", e => {
-    if (!e.target.closest("input, textarea")) e.preventDefault();
+    if (!e.target.closest("input, textarea, select")) e.preventDefault();
   });
   document.addEventListener("dragstart", e => {
     if (e.target.tagName === "IMG") e.preventDefault();
   });
   document.addEventListener("keydown", e => {
-    const insideField = !!e.target.closest("input, textarea");
+    const insideField = !!e.target.closest("input, textarea, select");
     if (!insideField && (e.ctrlKey || e.metaKey) && ["c", "u", "s", "a"].includes(String(e.key || "").toLowerCase())) {
       e.preventDefault();
     }
   });
 }
+
 function toggleReadMore(cardId, btn) {
   const card = document.getElementById(cardId);
   if (!card) return;
@@ -604,15 +701,152 @@ function deletePost(postId) {
     .catch(() => alert("تعذر حذف المنشور"));
 }
 
-function toggleAdminPrompt() {
+async function digestSecret(plainText) {
+  const encoded = new TextEncoder().encode(String(plainText || ""));
+  const hashBuffer = await crypto.subtle.digest("SHA-256", encoded);
+  return Array.from(new Uint8Array(hashBuffer))
+    .map(b => b.toString(16).padStart(2, "0"))
+    .join("");
+}
+
+function populateEditSelect(list) {
+  const selectEl = document.getElementById("editPostSelect");
+  if (!selectEl) return;
+  if (!list || !list.length) {
+    selectEl.innerHTML = `<option value="">لا توجد أخبار للتعديل</option>`;
+    return;
+  }
+  const previousValue = selectEl.value;
+  selectEl.innerHTML = list.map(p =>
+    `<option value="${escapeText(p.id)}">${escapeText(p.title || "بدون عنوان")} (${escapeText(p.id)})</option>`
+  ).join("");
+  if (previousValue && currentPostsMap[previousValue]) {
+    selectEl.value = previousValue;
+  }
+  onSelectPostToEdit();
+}
+
+function onSelectPostToEdit() {
+  const selectEl = document.getElementById("editPostSelect");
+  const titleEl = document.getElementById("editPostTitle");
+  const dateEl = document.getElementById("editPostDate");
+  const imgEl = document.getElementById("editPostImg");
+  const bodyEl = document.getElementById("editPostBody");
+  const statusEl = document.getElementById("editPostStatus");
+  if (!selectEl || !titleEl || !dateEl || !imgEl || !bodyEl) return;
+
+  const postId = selectEl.value;
+  const post = currentPostsMap[postId];
+  if (!post) {
+    titleEl.value = "";
+    dateEl.value = "";
+    imgEl.value = "";
+    bodyEl.value = "";
+    return;
+  }
+
+  titleEl.value = post.title || "";
+  dateEl.value = post.date || "";
+  imgEl.value = post.img || "";
+  bodyEl.value = Array.isArray(post.paragraphs)
+    ? post.paragraphs.join("\n\n")
+    : (post.body || "");
+  if (statusEl) statusEl.textContent = "";
+}
+
+function openEditPost(postId) {
+  if (!document.body.classList.contains("admin-mode")) {
+    document.body.classList.add("admin-mode");
+  }
+  const selectEl = document.getElementById("editPostSelect");
+  const panelEl = document.getElementById("k360EditPanel");
+  if (selectEl && postId && currentPostsMap[postId]) {
+    selectEl.value = postId;
+    onSelectPostToEdit();
+  }
+  if (panelEl) {
+    panelEl.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+}
+
+function closeEditPanel() {
+  const statusEl = document.getElementById("editPostStatus");
+  if (statusEl) statusEl.textContent = "";
+  document.body.classList.remove("admin-mode");
+}
+
+function savePostEdit() {
+  const selectEl = document.getElementById("editPostSelect");
+  const titleEl = document.getElementById("editPostTitle");
+  const dateEl = document.getElementById("editPostDate");
+  const imgEl = document.getElementById("editPostImg");
+  const bodyEl = document.getElementById("editPostBody");
+  const statusEl = document.getElementById("editPostStatus");
+  if (!selectEl || !titleEl || !bodyEl || !statusEl) return;
+
+  const postId = selectEl.value;
+  const existing = currentPostsMap[postId];
+  if (!postId || !existing) {
+    statusEl.style.color = "#c62828";
+    statusEl.textContent = "يرجى اختيار خبر صحيح أولاً.";
+    return;
+  }
+
+  const title = (titleEl.value || "").trim();
+  const date = (dateEl ? dateEl.value : "").trim();
+  const img = (imgEl ? imgEl.value : "").trim();
+  const rawBody = (bodyEl.value || "").trim();
+  if (!title || !rawBody) {
+    statusEl.style.color = "#c62828";
+    statusEl.textContent = "العنوان ونص الخبر مطلوبان.";
+    return;
+  }
+
+  const paragraphs = rawBody.split(/\n+/).map(p => p.trim()).filter(Boolean);
+  const updatedPayload = {
+    ...existing,
+    id: postId,
+    title,
+    date,
+    img,
+    body: rawBody,
+    paragraphs,
+    updatedAt: new Date().toISOString()
+  };
+
+  statusEl.style.color = "#0f4e9a";
+  statusEl.textContent = "جاري حفظ التعديلات...";
+
+  fetch(`${DB_URL}/posts/${encodeURIComponent(postId)}.json`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(updatedPayload)
+  })
+    .then(r => {
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      statusEl.style.color = "#2e7d32";
+      statusEl.textContent = "تم حفظ تعديلات الخبر بنجاح.";
+      loadLiveFeed(false);
+    })
+    .catch(() => {
+      statusEl.style.color = "#c62828";
+      statusEl.textContent = "تعذر حفظ التعديلات حالياً.";
+    });
+}
+
+async function toggleAdminPrompt() {
   if (document.body.classList.contains("admin-mode")) {
     document.body.classList.remove("admin-mode");
     return;
   }
   const code = prompt("أدخل رمز الإدارة:");
-  if (code === "9270268911") {
+  if (code === null) return;
+  const enteredDigest = await digestSecret(code.trim());
+  if (enteredDigest === ADMIN_PASS_DIGEST) {
     document.body.classList.add("admin-mode");
-  } else if (code !== null) {
+    const list = Object.values(currentPostsMap).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    populateEditSelect(list);
+  } else {
     alert("الرمز غير صحيح");
   }
 }
@@ -679,6 +913,8 @@ function renderNews(postsData, viewsData) {
   if (!feedEl) return;
 
   if (!postsData || typeof postsData !== "object") {
+    currentPostsMap = {};
+    populateEditSelect([]);
     renderTicker([]);
     feedEl.innerHTML = "<p style='text-align:center; color:#475569;'>لا توجد أخبار محفوظة في Firebase حالياً.</p>";
     return;
@@ -692,6 +928,9 @@ function renderNews(postsData, viewsData) {
     .map(([key, val]) => ({ ...(val || {}), id: (val && val.id) || key }))
     .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
 
+  currentPostsMap = {};
+  list.forEach(item => { currentPostsMap[item.id] = item; });
+  populateEditSelect(list);
   renderTicker(list);
 
   let displayList = list;
@@ -724,11 +963,12 @@ function renderNews(postsData, viewsData) {
         </div>
         ${imgHtml}
         <div class="k360-news-main">
-          <h2>${title}</h2>
+          <h2 id="title-${escapeText(id)}">${title}</h2>
           <div class="news-body ${isLeadOpen ? "open" : ""}">${bodyHtml}</div>
           <div class="news-actions">
             <button type="button" class="btn-read-more" onclick="toggleReadMore('${escapeText(id)}', this)">${isLeadOpen ? "إخفاء التفاصيل" : "قراءة المزيد"}</button>
             <button type="button" class="btn-copy-link" onclick="copyNewsLink('${escapeText(id)}')">نسخ رابط الخبر</button>
+            <button type="button" class="btn-edit-post" onclick="openEditPost('${escapeText(id)}')">تعديل الخبر</button>
             <button type="button" class="btn-delete-post" onclick="deletePost('${escapeText(id)}')">حذف المنشور</button>
           </div>
           <div class="k360-news-footer">
@@ -739,6 +979,17 @@ function renderNews(postsData, viewsData) {
       </article>
     `;
   }).join("");
+
+  if (targetPostId && postsData[targetPostId]) {
+    requestAnimationFrame(() => {
+      const targetTitle = document.getElementById("title-" + targetPostId);
+      const targetCard = document.getElementById(targetPostId);
+      const focusEl = targetTitle || (targetCard && targetCard.querySelector("h2"));
+      if (focusEl) {
+        focusEl.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    });
+  }
 }
 
 function loadLiveFeed(showToast = false) {
