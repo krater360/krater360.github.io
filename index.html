@@ -1,601 +1,664 @@
-  <div class="header-ads-bar">
-    <div class="header-grid">
-      <div class="header-ad-slot" id="headerAdRight">مساحة إعلانية يمين</div>
-      <div class="header-ad-slot" id="headerAdLeft">
-        <script>
-          atOptions = {
-            'key' : '02fe15a1f8dbe9c33512a3e3ea1678b3',
-            'format' : 'iframe',
-            'height' : 250,
-            'width' : 300,
-            'params' : {}
-          };
-        </script>
-        <script data-cfasync="false" src="https://bicea.org/22/02fe15a1f8dbe9c33512a3e3ea1678b3"></script>
-      </div>
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta property="og:site_name" content="K360" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="krater360 | موقع الأخبار والتحليلات" />
+  <meta property="og:description" content="تغطيات إخبارية وتحليلات مستمرة على مدار الساعة." />
+  <meta property="og:image" content="https://krater360.github.io/images/1795374007910-1-1795373674163.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://krater360.github.io/images/1795374007910-1-1795373674163.jpg" />
+
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>krater360 | موقع الأخبار والتحليلات والمقالات المستقلة</title>
+  <meta name="description" content="موقع krater360 الإخباري: تغطية مستمرة للأخبار المحلية والعربية والدولية، التحليلات، والمقالات المستقلة.">
+  <meta name="keywords" content="krater360, أخبار, مقالات مستقلة, تحليلات, أخبار عاجلة, عدن, لحج, حضرموت">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://krater360.github.io/">
+  <link rel="icon" type="image/svg+xml" href="https://krater360.github.io/favicon.svg">
+  <meta property="og:locale" content="ar_AR">
+  <meta property="og:url" content="https://krater360.github.io/">
+  <style>
+    :root {
+      --blue: #0b3c8a;
+      --blue2: #1565c0;
+      --red: #d32f2f;
+      --card: #ffffff;
+      --muted: #e3f2fd;
+      --shadow: 0 10px 26px rgba(15, 23, 42, 0.14);
+      --radius: 14px;
+      --ink: #0f172a;
+      --dash: rgba(15, 78, 154, 0.45);
+    }
+
+    * { box-sizing: border-box; }
+
+    body.k360-protected {
+      font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+      background-color: #eef3fb;
+      color: var(--ink);
+      -webkit-user-select: none;
+      -moz-user-select: none;
+      -ms-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+    }
+    body.k360-protected input,
+    body.k360-protected textarea,
+    body.k360-protected select {
+      -webkit-user-select: text;
+      -moz-user-select: text;
+      -ms-user-select: text;
+      user-select: text;
+    }
+    img {
+      -webkit-user-drag: none;
+      user-drag: none;
+    }
+
+    /* شريط إدارة ظاهر في أعلى الصفحة */
+    .k360-top-admin-bar {
+      background: #071e46;
+      color: #ffffff;
+      padding: 8px 14px;
+      border-bottom: 2px solid #1565c0;
+      font-size: 13px;
+    }
+    .k360-top-admin-inner {
+      max-width: 900px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .k360-admin-status-badge {
+      font-weight: 800;
+      color: #90caf9;
+    }
+    .k360-top-admin-btn {
+      background: #1565c0;
+      color: #ffffff;
+      border: 1px solid rgba(255,255,255,0.3);
+      padding: 5px 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .k360-top-admin-btn:hover { background: #1976d2; }
+
+    .top-hero {
+      background: linear-gradient(135deg, var(--blue) 0%, var(--blue2) 65%, #0d47a1 100%);
+      padding: 18px 14px 20px;
+      color: #ffffff;
+      border-bottom: 4px solid var(--red);
+      box-shadow: 0 6px 20px rgba(11, 60, 138, 0.22);
+    }
+    .k360-wrap {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 0 12px;
+    }
+    .k360-brand-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .brand {
+      color: #ffffff;
+      font-weight: 900;
+      letter-spacing: 0.3px;
+      margin: 0;
+      font-size: 26px;
+      line-height: 1.2;
+      text-align: right;
+    }
+    .subtitle {
+      color: var(--muted);
+      font-size: 13px;
+      margin: 3px 0 0;
+      text-align: right;
+    }
+    .k360-top-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .k360-chip-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      color: #ffffff;
+      text-decoration: none;
+      padding: 8px 13px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .k360-chip-btn:hover { background: rgba(255, 255, 255, 0.26); }
+
+    .k360-live-banner {
+      display: block;
+      text-decoration: none;
+      background: linear-gradient(90deg, #2766b5 0%, #3777c6 100%);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      border-bottom: 4px solid var(--red);
+      border-radius: 10px;
+      padding: 13px 16px;
+      text-align: center;
+      color: #ffffff;
+      font-size: 16px;
+      font-weight: 800;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.14);
+    }
+
+    /* شريط آخر الأخبار المتحرك بسرعة مخففة للنصف (48s) */
+    .k360-ticker-bar {
+      display: flex;
+      align-items: stretch;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-right: 4px solid var(--red);
+      border-radius: 10px;
+      margin: 14px 0 0;
+      overflow: hidden;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.06);
+    }
+    .k360-ticker-label {
+      background: var(--red);
+      color: #ffffff;
+      padding: 9px 14px;
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+      display: flex;
+      align-items: center;
+    }
+    .k360-ticker-track {
+      flex: 1;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      padding: 0 12px;
+      position: relative;
+      direction: ltr;
+    }
+    .k360-ticker-move {
+      display: inline-flex;
+      gap: 32px;
+      white-space: nowrap;
+      animation: k360TickerScroll 48s linear infinite;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+      direction: rtl;
+    }
+    .k360-ticker-move:hover { animation-play-state: paused; }
+    .k360-ticker-move a {
+      color: #0d47a1;
+      text-decoration: none;
+    }
+    .k360-ticker-move a:hover { text-decoration: underline; }
+    @keyframes k360TickerScroll {
+      0% { transform: translateX(100%); }
+      100% { transform: translateX(-100%); }
+    }
+    .header-ads-bar {
+      max-width: 900px;
+      margin: 14px auto 0;
+      padding: 0 12px;
+    }
+    .header-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      align-items: center;
+    }
+    .header-ad-slot {
+      position: relative;
+      background: rgba(15, 78, 154, 0.06);
+      border: 1px dashed var(--dash);
+      border-radius: 12px;
+      min-height: 86px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px;
+      text-align: center;
+      font-size: 12px;
+      color: #1f5fa8;
+      font-weight: 700;
+      overflow: hidden;
+    }
+    .header-ad-slot a {
+      color: #1f5fa8;
+      text-decoration: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      width: 100%;
+    }
+    .header-ad-slot img {
+      width: 100%;
+      max-height: 130px;
+      border-radius: 8px;
+      object-fit: cover;
+      display: block;
+    }
+    .native-ad-box {
+      background: #ffffff;
+      border-radius: 14px;
+      padding: 14px;
+      margin-top: 20px;
+      box-shadow: var(--shadow);
+      border: 1px solid #dbe4f0;
+    }
+    @media (max-width: 700px) {
+      .header-grid { grid-template-columns: 1fr; }
+    }
+
+    .container, .content {
+      max-width: 900px;
+      margin: 18px auto 32px;
+      padding: 0 12px;
+    }
+
+    /* إطار بطاقة الخبر المستوحى من التصميم المرفق */
+    .news-card {
+      position: relative;
+      background: linear-gradient(180deg, #6e2727 0%, #581e1e 46%, #ffffff 46%, #ffffff 100%);
+      border-radius: 18px;
+      padding: 14px 14px 16px;
+      margin: 20px auto;
+      box-shadow: var(--shadow);
+      border: 2px solid #8b3a3a;
+      overflow: hidden;
+    }
+    .k360-news-topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      color: #ffe8e8;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+    .k360-news-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #ffffff;
+      padding: 3px 11px;
+      border-radius: 999px;
+      font-size: 11px;
+    }
+    .k360-card-en-brand {
+      display: inline-block;
+      direction: ltr;
+      font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+      font-size: 19px;
+      font-weight: 900;
+      letter-spacing: 0.6px;
+      color: #ffffff;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+    }
+    .k360-news-media {
+      margin: 0 0 14px;
+      padding: 6px;
+      background: rgba(255, 255, 255, 0.14);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+    .k360-news-media img {
+      display: block;
+      width: 100%;
+      max-height: 430px;
+      object-fit: cover;
+      border-radius: 10px;
+    }
+    .k360-news-main {
+      background: #ffffff;
+      border-radius: 14px;
+      padding: 14px 15px 6px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+    }
+    .news-card h2 {
+      margin: 0 0 10px;
+      color: #1e1b18;
+      font-size: 20px;
+      line-height: 1.5;
+      font-weight: 900;
+      border-bottom: 2px solid #f1e4e4;
+      padding-bottom: 10px;
+      scroll-margin-top: 24px;
+    }
+    .news-date { font-size: 12px; color: #ffe8e8; font-weight: 700; }
+    .news-body {
+      display: none;
+      margin-top: 12px;
+      border-top: 1px solid #eceff1;
+      padding-top: 12px;
+    }
+    .news-body.open { display: block; }
+    .news-card p {
+      line-height: 1.85;
+      font-size: 15px;
+      color: #1e293b;
+      margin: 0 0 11px;
+    }
+    .k360-news-footer {
+      margin-top: 12px;
+      padding: 10px 6px 0;
+      border-top: 1px solid #e2e8f0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 12px;
+      color: #475569;
+    }
+    .k360-news-source {
+      font-weight: 900;
+      color: #6e2727;
+      font-size: 15px;
+      direction: ltr;
+      display: inline-block;
+    }
+
+    /* إخفاء المشاهدات عن الزائر العادي */
+    .k360-post-views { display: none; }
+    body.admin-mode .k360-post-views { display: inline; }
+
+    .news-actions {
+      margin-top: 12px;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .btn-read-more {
+      background: #7f1d1d;
+      color: #fff;
+      border: none;
+      padding: 7px 14px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .btn-copy-link {
+      background: #0d47a1;
+      color: #fff;
+      border: none;
+      padding: 7px 12px;
+      border-radius: 6px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .btn-edit-post,
+    .btn-delete-post {
+      background: #1565c0;
+      color: #fff;
+      border: none;
+      padding: 7px 12px;
+      border-radius: 6px;
+      font-size: 13px;
+      cursor: pointer;
+      display: none;
+    }
+    .btn-delete-post { background: #37474f; }
+    body.admin-mode .btn-edit-post,
+    body.admin-mode .btn-delete-post { display: inline-block; }
+
+    /* فاصل وعبارة المزيد من الأخبار كل 15 خبراً */
+    .k360-more-divider {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-right: 4px solid #0d47a1;
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin: 22px auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+    }
+    .k360-more-label {
+      font-size: 14px;
+      font-weight: 800;
+      color: #0f172a;
+    }
+    .btn-more-news {
+      background: #0d47a1;
+      color: #ffffff;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .btn-more-news:hover { background: #1565c0; }
+
+    /* لوحة تعديل الأخبار في أعلى الصفحة */
+    .k360-admin-editor {
+      display: none;
+      max-width: 900px;
+      background: #ffffff;
+      border-radius: 14px;
+      padding: 18px;
+      margin: 14px auto 0;
+      box-shadow: var(--shadow);
+      border: 2px solid #0d47a1;
+      color: #0f172a;
+    }
+    .k360-admin-editor.open { display: block; }
+    .k360-admin-editor h3 {
+      margin: 0 0 12px;
+      color: #0d47a1;
+      font-size: 18px;
+    }
+    .k360-admin-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .k360-admin-grid select,
+    .k360-admin-grid input,
+    .k360-admin-grid textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 14px;
+      color: #0f172a;
+      background: #ffffff;
+    }
+    .k360-admin-grid textarea { min-height: 110px; resize: vertical; }
+    .k360-admin-btns {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 4px;
+    }
+    .btn-save-edit {
+      background: #1b5e20;
+      color: #fff;
+      border: none;
+      padding: 9px 18px;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-cancel-edit {
+      background: #64748b;
+      color: #fff;
+      border: none;
+      padding: 9px 14px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .site-mail-box {
+      background: #ffffff;
+      border-radius: 14px;
+      padding: 18px;
+      margin-top: 20px;
+      box-shadow: var(--shadow);
+      border: 1px solid #dbe4f0;
+      border-top: 4px solid #0d47a1;
+    }
+    .site-mail-box h3 {
+      margin: 0 0 6px;
+      color: #0d47a1;
+      font-size: 18px;
+    }
+    .site-mail-box p.mail-desc {
+      margin: 0 0 12px;
+      font-size: 13px;
+      color: #475569;
+    }
+    .site-mail-form {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .site-mail-form input,
+    .site-mail-form textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 14px;
+    }
+    .site-mail-form textarea { min-height: 90px; resize: vertical; }
+    .btn-mail-send {
+      align-self: flex-start;
+      background: #0d47a1;
+      color: #fff;
+      border: none;
+      padding: 9px 18px;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .mail-status {
+      font-size: 13px;
+      font-weight: 700;
+      margin-top: 4px;
+    }
+
+    footer {
+      background-color: #1a237e;
+      color: #fff;
+      text-align: center;
+      padding: 15px;
+      margin-top: 30px;
+      font-size: 13px;
+    }
+    .admin-trigger {
+      background: transparent;
+      color: #bbdefb;
+      border: 1px solid rgba(187, 222, 251, 0.4);
+      padding: 3px 9px;
+      border-radius: 4px;
+      font-size: 11px;
+      cursor: pointer;
+      margin-right: 8px;
+    }
+    @media (max-width: 700px) {
+      .news-card h2 { font-size: 18px; }
+    }
+  </style>
+</head>
+<body class="k360-protected">
+  <div class="k360-top-admin-bar" id="k360TopAdminBar">
+    <div class="k360-top-admin-inner">
+      <span class="k360-admin-status-badge" id="k360AdminStatusBadge">⚙️ إدارة الموقع</span>
+      <button type="button" class="k360-top-admin-btn" id="k360TopAdminBtn" onclick="toggleAdminPrompt()">دخول الإدارة / تعديل خبر</button>
     </div>
   </div>
 
-  <main class="container">
-    <section id="newsFeed">
-      <p style="text-align:center; color:#475569;">جاري تحميل الأخبار...</p>
-    </section>
-
-    <section class="native-ad-box" aria-label="إعلان">
-      <script async fetchpriority="high" data-cfasync="false" src="https://bicea.org/21/d03f6df9b7d142995b4ef67f049f203d"></script>
-      <div id="container-d03f6df9b7d142995b4ef67f049f203d"></div>
-    </section>
-
-    <section class="site-mail-box" id="k360ContactSection">
-      <h3>تواصل معنا أو أرسل تعليقاً</h3>
-      <p class="mail-desc">أرسل رسالتك أو ملاحظتك مباشرة إلى إدارة موقع krater360.</p>
-      <form class="site-mail-form" id="k360ContactForm" onsubmit="submitValidatedMessage(event)">
+  <header class="top-hero">
+    <div class="k360-wrap">
+      <div class="k360-brand-row">
         <div>
-          <label for="senderName" style="display:block; font-size:12px; font-weight:700; margin-bottom:4px;">الاسم الكامل</label>
-          <input type="text" id="senderName" required minlength="3" placeholder="اكتب اسمك هنا">
+          <h1 class="brand">krater360</h1>
+          <p class="subtitle">تغطيات إخبارية وتحليلات مستمرة على مدار الساعة</p>
         </div>
-        <div>
-          <label for="senderEmail" style="display:block; font-size:12px; font-weight:700; margin-bottom:4px;">بريد Gmail المعروف</label>
-          <input type="email" id="senderEmail" required placeholder="example@gmail.com">
+        <div class="k360-top-actions">
+          <button type="button" class="k360-chip-btn" onclick="loadLiveFeed(true)">🔄 تحديث الأخبار</button>
+          <a href="#k360ContactSection" class="k360-chip-btn">📩 تواصل معنا</a>
         </div>
-        <div>
-          <label for="senderSubject" style="display:block; font-size:12px; font-weight:700; margin-bottom:4px;">الموضوع</label>
-          <input type="text" id="senderSubject" placeholder="مثال: تعليق أو استفسار">
-        </div>
-        <div>
-          <label for="senderMessage" style="display:block; font-size:12px; font-weight:700; margin-bottom:4px;">نص الرسالة أو التعليق</label>
-          <textarea id="senderMessage" rows="3" required minlength="5" placeholder="اكتب رسالتك هنا..."></textarea>
-        </div>
-        <button type="submit" class="btn-mail-send" id="sendMsgBtn">إرسال</button>
-        <div class="mail-status" id="contactStatusMsg"></div>
-      </form>
-    </section>
-  </main>
-
-  <footer>
-    <span>جميع الحقوق محفوظة © krater360</span>
-    <button type="button" class="admin-trigger" onclick="toggleAdminPrompt()">إدارة</button>
-  </footer>
-<script>
-const DB_URL = "https://krater360-2019f-default-rtdb.firebaseio.com";
-const CACHE_POSTS_KEY = "k360_cached_posts_v3";
-const CACHE_VIEWS_KEY = "k360_cached_views_v3";
-const CACHE_ADS_KEY = "k360_cached_ads_v3";
-const NEWS_BATCH_SIZE = 15;
-let currentPostsMap = {};
-let latestPostsData = null;
-let latestViewsData = null;
-let visibleNewsLimit = NEWS_BATCH_SIZE;
-
-function escapeText(str) {
-  return String(str || "")
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
-}
-
-function fetchWithTimeout(url, ms = 8000) {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), ms);
-  return fetch(url, { signal: controller.signal })
-    .then(r => {
-      if (!r.ok) throw new Error("HTTP " + r.status);
-      return r.json();
-    })
-    .finally(() => clearTimeout(timer));
-}
-
-function enableCopyAndImageProtection() {
-  document.addEventListener("contextmenu", e => {
-    if (!e.target.closest("input, textarea, select")) e.preventDefault();
-  });
-  document.addEventListener("copy", e => {
-    if (!e.target.closest("input, textarea, select")) e.preventDefault();
-  });
-  document.addEventListener("cut", e => {
-    if (!e.target.closest("input, textarea, select")) e.preventDefault();
-  });
-  document.addEventListener("selectstart", e => {
-    if (!e.target.closest("input, textarea, select")) e.preventDefault();
-  });
-  document.addEventListener("dragstart", e => {
-    if (e.target.tagName === "IMG") e.preventDefault();
-  });
-  document.addEventListener("keydown", e => {
-    const insideField = !!e.target.closest("input, textarea, select");
-    if (!insideField && (e.ctrlKey || e.metaKey) && ["c", "u", "s", "a"].includes(String(e.key || "").toLowerCase())) {
-      e.preventDefault();
-    }
-  });
-}
-
-function toggleReadMore(cardId, btn) {
-  const card = document.getElementById(cardId);
-  if (!card) return;
-  const body = card.querySelector(".news-body");
-  if (!body) return;
-  const isOpen = body.classList.toggle("open");
-  if (btn) btn.textContent = isOpen ? "إخفاء التفاصيل" : "قراءة المزيد";
-}
-
-function copyNewsLink(postId) {
-  const link = `https://krater360.github.io/?post=${encodeURIComponent(postId)}`;
-  if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(link).then(() => alert("تم نسخ رابط الخبر:\n" + link));
-  } else {
-    prompt("انسخ الرابط يدوياً:", link);
-  }
-}
-
-function deletePost(postId) {
-  if (!confirm("هل تريد حذف هذا المنشور من Firebase؟")) return;
-  fetch(`${DB_URL}/posts/${encodeURIComponent(postId)}.json`, { method: "DELETE" })
-    .then(() => loadLiveFeed(false))
-    .catch(() => alert("تعذر حذف المنشور"));
-}
-
-function isValidAdminCode(raw) {
-  const s = String(raw || "").trim();
-  if (s.length !== 12 || !/^\d+$/.test(s)) return false;
-  let acc = 1;
-  for (let i = 0; i < s.length; i++) {
-    acc = (acc * (s.charCodeAt(i) - 43) + (i + 7) * 19) % 1000000007;
-  }
-  return acc === 26417369;
-}
-
-function syncAdminBarUI() {
-  const badge = document.getElementById("k360AdminStatusBadge");
-  const topBtn = document.getElementById("k360TopAdminBtn");
-  const panel = document.getElementById("k360EditPanel");
-  const isLoggedIn = document.body.classList.contains("admin-mode");
-  const isPanelOpen = !!(panel && panel.classList.contains("open"));
-
-  if (badge) {
-    badge.textContent = isLoggedIn ? "⚙️ إدارة الموقع (مفعّلة)" : "⚙️ إدارة الموقع";
-  }
-  if (topBtn) {
-    if (!isLoggedIn) topBtn.textContent = "دخول الإدارة / تعديل خبر";
-    else topBtn.textContent = isPanelOpen ? "إخفاء لوحة التعديل" : "إظهار لوحة التعديل";
-  }
-}
-
-function populateEditSelect(list) {
-  const selectEl = document.getElementById("editPostSelect");
-  if (!selectEl) return;
-  if (!list || !list.length) {
-    selectEl.innerHTML = `<option value="">لا توجد أخبار للتعديل</option>`;
-    return;
-  }
-  const previousValue = selectEl.value;
-  selectEl.innerHTML = list.map(p =>
-    `<option value="${escapeText(p.id)}">${escapeText(p.title || "بدون عنوان")} (${escapeText(p.id)})</option>`
-  ).join("");
-  if (previousValue && currentPostsMap[previousValue]) {
-    selectEl.value = previousValue;
-  }
-  onSelectPostToEdit();
-}
-
-function onSelectPostToEdit() {
-  const selectEl = document.getElementById("editPostSelect");
-  const titleEl = document.getElementById("editPostTitle");
-  const dateEl = document.getElementById("editPostDate");
-  const imgEl = document.getElementById("editPostImg");
-  const bodyEl = document.getElementById("editPostBody");
-  const statusEl = document.getElementById("editPostStatus");
-  if (!selectEl || !titleEl || !dateEl || !imgEl || !bodyEl) return;
-
-  const postId = selectEl.value;
-  const post = currentPostsMap[postId];
-  if (!post) {
-    titleEl.value = "";
-    dateEl.value = "";
-    imgEl.value = "";
-    bodyEl.value = "";
-    return;
-  }
-
-  titleEl.value = post.title || "";
-  dateEl.value = post.date || "";
-  imgEl.value = post.img || "";
-  bodyEl.value = Array.isArray(post.paragraphs)
-    ? post.paragraphs.join("\n\n")
-    : (post.body || "");
-  if (statusEl) statusEl.textContent = "";
-}
-
-function openEditPost(postId) {
-  const panelEl = document.getElementById("k360EditPanel");
-  if (!document.body.classList.contains("admin-mode")) {
-    toggleAdminPrompt();
-    if (!document.body.classList.contains("admin-mode")) return;
-  }
-  if (panelEl) panelEl.classList.add("open");
-  syncAdminBarUI();
-
-  const selectEl = document.getElementById("editPostSelect");
-  if (selectEl && postId && currentPostsMap[postId]) {
-    selectEl.value = postId;
-    onSelectPostToEdit();
-  }
-  if (panelEl) {
-    panelEl.scrollIntoView({ behavior: "smooth", block: "start" });
-  }
-}
-
-function closeEditPanel() {
-  const panelEl = document.getElementById("k360EditPanel");
-  const statusEl = document.getElementById("editPostStatus");
-  if (statusEl) statusEl.textContent = "";
-  if (panelEl) panelEl.classList.remove("open");
-  syncAdminBarUI();
-}
-
-function savePostEdit() {
-  const selectEl = document.getElementById("editPostSelect");
-  const titleEl = document.getElementById("editPostTitle");
-  const dateEl = document.getElementById("editPostDate");
-  const imgEl = document.getElementById("editPostImg");
-  const bodyEl = document.getElementById("editPostBody");
-  const statusEl = document.getElementById("editPostStatus");
-  if (!selectEl || !titleEl || !bodyEl || !statusEl) return;
-
-  const postId = selectEl.value;
-  const existing = currentPostsMap[postId];
-  if (!postId || !existing) {
-    statusEl.style.color = "#c62828";
-    statusEl.textContent = "يرجى اختيار خبر صحيح أولاً.";
-    return;
-  }
-
-  const title = (titleEl.value || "").trim();
-  const date = (dateEl ? dateEl.value : "").trim();
-  const img = (imgEl ? imgEl.value : "").trim();
-  const rawBody = (bodyEl.value || "").trim();
-  if (!title || !rawBody) {
-    statusEl.style.color = "#c62828";
-    statusEl.textContent = "العنوان ونص الخبر مطلوبان.";
-    return;
-  }
-
-  const paragraphs = rawBody.split(/\n+/).map(p => p.trim()).filter(Boolean);
-  const updatedPayload = {
-    ...existing,
-    id: postId,
-    title,
-    date,
-    img,
-    body: rawBody,
-    paragraphs,
-    updatedAt: new Date().toISOString()
-  };
-
-  statusEl.style.color = "#0f4e9a";
-  statusEl.textContent = "جاري حفظ التعديلات...";
-
-  fetch(`${DB_URL}/posts/${encodeURIComponent(postId)}.json`, {
-    method: "PUT",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(updatedPayload)
-  })
-    .then(r => {
-      if (!r.ok) throw new Error("HTTP " + r.status);
-      statusEl.style.color = "#2e7d32";
-      statusEl.textContent = "تم حفظ تعديلات الخبر بنجاح.";
-      loadLiveFeed(false);
-    })
-    .catch(() => {
-      statusEl.style.color = "#c62828";
-      statusEl.textContent = "تعذر حفظ التعديلات حالياً.";
-    });
-}
-
-function toggleAdminPrompt() {
-  const panelEl = document.getElementById("k360EditPanel");
-  if (document.body.classList.contains("admin-mode")) {
-    if (panelEl) panelEl.classList.toggle("open");
-    syncAdminBarUI();
-    return;
-  }
-  const code = prompt("أدخل رمز الإدارة:");
-  if (code === null) return;
-  if (isValidAdminCode(code)) {
-    document.body.classList.add("admin-mode");
-    if (panelEl) panelEl.classList.add("open");
-    const list = Object.values(currentPostsMap).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-    populateEditSelect(list);
-    syncAdminBarUI();
-    if (panelEl) panelEl.scrollIntoView({ behavior: "smooth", block: "start" });
-  } else {
-    alert("الرمز غير صحيح");
-  }
-}
-
-function loadMoreNews() {
-  visibleNewsLimit += NEWS_BATCH_SIZE;
-  renderNews(latestPostsData, latestViewsData, false);
-}
-
-function recordPostView(postId) {
-  if (!postId) return;
-  const viewedKey = "k360_viewed_" + postId;
-  if (sessionStorage.getItem(viewedKey)) return;
-  sessionStorage.setItem(viewedKey, "1");
-
-  fetchWithTimeout(`${DB_URL}/views/${encodeURIComponent(postId)}.json`)
-    .then(current => {
-      const nextVal = (Number(current) || 0) + 1;
-      return fetch(`${DB_URL}/views/${encodeURIComponent(postId)}.json`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(nextVal)
-      });
-    })
-    .catch(() => {});
-}
-
-function renderTicker(list) {
-  const tickerEl = document.getElementById("newsTickerMove");
-  if (!tickerEl) return;
-  if (!list || !list.length) {
-    tickerEl.textContent = "أهلاً بكم في منصة krater360 الإخبارية";
-    return;
-  }
-  tickerEl.innerHTML = list.slice(0, 12).map(p => {
-    const id = encodeURIComponent(p.id || "");
-    const title = escapeText(p.title || "خبر");
-    return `<a href="?post=${id}">• ${title}</a>`;
-  }).join("");
-}
-
-function renderAds(adsData) {
-  const rightEl = document.getElementById("headerAdRight");
-  const leftEl = document.getElementById("headerAdLeft");
-  if (!adsData || typeof adsData !== "object") return;
-
-  const applySlot = (el, slotData, fallbackLabel) => {
-    if (!el) return;
-    if (!slotData || (!slotData.text && !slotData.img)) {
-      el.innerHTML = fallbackLabel;
-      return;
-    }
-    const imgHtml = slotData.img ? `<img src="${escapeText(slotData.img)}" alt="" loading="lazy">` : "";
-    const textHtml = slotData.text ? `<span>${escapeText(slotData.text)}</span>` : "";
-    const content = imgHtml + textHtml;
-    el.innerHTML = slotData.url
-      ? `<a href="${escapeText(slotData.url)}" target="_blank" rel="noopener noreferrer">${content}</a>`
-      : content;
-  };
-
-  applySlot(rightEl, adsData.right, "مساحة إعلانية يمين");
-  if (adsData.left && (adsData.left.text || adsData.left.img)) {
-    applySlot(leftEl, adsData.left, "مساحة إعلانية يسار");
-  }
-}
-
-function renderNews(postsData, viewsData, shouldScrollToTarget = true) {
-  const feedEl = document.getElementById("newsFeed");
-  if (!feedEl) return;
-
-  latestPostsData = postsData;
-  latestViewsData = viewsData;
-
-  if (!postsData || typeof postsData !== "object") {
-    currentPostsMap = {};
-    populateEditSelect([]);
-    renderTicker([]);
-    feedEl.innerHTML = "<p style='text-align:center; color:#475569;'>لا توجد أخبار محفوظة في Firebase حالياً.</p>";
-    return;
-  }
-
-  const viewsMap = (viewsData && typeof viewsData === "object") ? viewsData : {};
-  const params = new URLSearchParams(window.location.search);
-  const targetPostId = params.get("post");
-
-  let list = Object.entries(postsData)
-    .map(([key, val]) => ({ ...(val || {}), id: (val && val.id) || key }))
-    .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-
-  currentPostsMap = {};
-  list.forEach(item => { currentPostsMap[item.id] = item; });
-  populateEditSelect(list);
-  renderTicker(list);
-
-  let displayList = list;
-  let hasMorePosts = false;
-  if (targetPostId && postsData[targetPostId]) {
-    displayList = [{ ...(postsData[targetPostId] || {}), id: targetPostId }];
-    recordPostView(targetPostId);
-  } else {
-    hasMorePosts = list.length > visibleNewsLimit;
-    displayList = list.slice(0, visibleNewsLimit);
-  }
-
-  let htmlParts = [];
-  displayList.forEach((post, index) => {
-    const id = post.id || "";
-    const title = escapeText(post.title || "بدون عنوان");
-    const date = escapeText(post.date || "");
-    const views = Number(viewsMap[id]) || 0;
-    const isLeadOpen = (index === 0) || !!targetPostId;
-
-    const imgHtml = (post.img && String(post.img).trim())
-      ? `<div class="k360-news-media"><img src="${escapeText(post.img)}" alt="${title}" loading="lazy"></div>`
-      : "";
-
-    const paragraphs = Array.isArray(post.paragraphs)
-      ? post.paragraphs
-      : String(post.body || "").split(/\n+/).map(p => p.trim()).filter(Boolean);
-    const bodyHtml = paragraphs.map(p => `<p>${escapeText(p)}</p>`).join("");
-
-    htmlParts.push(`
-      <article class="news-card" id="${escapeText(id)}">
-        <div class="k360-news-topbar">
-          <span class="k360-news-badge">${index === 0 && !targetPostId ? "الخبر الأبرز" : "krater360 • تغطية إخبارية"}</span>
-          <span class="news-date">${date}</span>
-        </div>
-        ${imgHtml}
-        <div class="k360-news-main">
-          <h2 id="title-${escapeText(id)}">${title}</h2>
-          <div class="news-body ${isLeadOpen ? "open" : ""}">${bodyHtml}</div>
-          <div class="news-actions">
-            <button type="button" class="btn-read-more" onclick="toggleReadMore('${escapeText(id)}', this)">${isLeadOpen ? "إخفاء التفاصيل" : "قراءة المزيد"}</button>
-            <button type="button" class="btn-copy-link" onclick="copyNewsLink('${escapeText(id)}')">نسخ رابط الخبر</button>
-            <button type="button" class="btn-edit-post" onclick="openEditPost('${escapeText(id)}')">تعديل الخبر</button>
-            <button type="button" class="btn-delete-post" onclick="deletePost('${escapeText(id)}')">حذف المنشور</button>
-          </div>
-          <div class="k360-news-footer">
-            <span class="k360-news-source">منصة krater360</span>
-            <span class="k360-post-views">المشاهدات: <strong>${views}</strong></span>
-          </div>
-        </div>
-      </article>
-    `);
-
-    const isEndOfBatch = ((index + 1) % NEWS_BATCH_SIZE === 0);
-    const hasRemainingAfterBatch = (index + 1 < displayList.length) || hasMorePosts;
-    if (!targetPostId && isEndOfBatch && hasRemainingAfterBatch) {
-      htmlParts.push(`
-        <div class="k360-more-divider">
-          <span class="k360-more-label">المزيد من الأخبار</span>
-          ${hasMorePosts ? `<button type="button" class="btn-more-news" onclick="loadMoreNews()">عرض المزيد من الأخبار</button>` : ""}
-        </div>
-      `);
-    }
-  });
-
-  if (!targetPostId && hasMorePosts && (displayList.length % NEWS_BATCH_SIZE !== 0)) {
-    htmlParts.push(`
-      <div class="k360-more-divider">
-        <span class="k360-more-label">المزيد من الأخبار</span>
-        <button type="button" class="btn-more-news" onclick="loadMoreNews()">عرض المزيد من الأخبار</button>
       </div>
-    `);
-  }
 
-  feedEl.innerHTML = htmlParts.join("");
+      <a href="#newsFeed" class="k360-live-banner">البث المباشر — تغطية موقع krater360</a>
 
-  if (shouldScrollToTarget && targetPostId && postsData[targetPostId]) {
-    requestAnimationFrame(() => {
-      const targetTitle = document.getElementById("title-" + targetPostId);
-      const targetCard = document.getElementById(targetPostId);
-      const focusEl = targetTitle || (targetCard && targetCard.querySelector("h2"));
-      if (focusEl) {
-        focusEl.scrollIntoView({ behavior: "smooth", block: "start" });
-      }
-    });
-  }
-}
+      <div class="k360-ticker-bar">
+        <span class="k360-ticker-label">آخر الأخبار</span>
+        <div class="k360-ticker-track">
+          <div class="k360-ticker-move" id="newsTickerMove">جاري تحميل العناوين...</div>
+        </div>
+      </div>
+    </div>
 
-function loadLiveFeed(showToast = false) {
-  let cachedPosts = null, cachedViews = null, cachedAds = null;
-  try {
-    cachedPosts = JSON.parse(localStorage.getItem(CACHE_POSTS_KEY) || "null");
-    cachedViews = JSON.parse(localStorage.getItem(CACHE_VIEWS_KEY) || "null");
-    cachedAds = JSON.parse(localStorage.getItem(CACHE_ADS_KEY) || "null");
-  } catch (_) {}
-
-  if (cachedAds) renderAds(cachedAds);
-  if (cachedPosts) renderNews(cachedPosts, cachedViews, true);
-
-  Promise.all([
-    fetchWithTimeout(`${DB_URL}/posts.json`).catch(() => cachedPosts),
-    fetchWithTimeout(`${DB_URL}/views.json`).catch(() => cachedViews),
-    fetchWithTimeout(`${DB_URL}/settings/headerAds.json`).catch(() => cachedAds)
-  ]).then(([postsData, viewsData, adsData]) => {
-    try {
-      if (postsData) localStorage.setItem(CACHE_POSTS_KEY, JSON.stringify(postsData));
-      if (viewsData) localStorage.setItem(CACHE_VIEWS_KEY, JSON.stringify(viewsData));
-      if (adsData) localStorage.setItem(CACHE_ADS_KEY, JSON.stringify(adsData));
-    } catch (_) {}
-
-    renderAds(adsData);
-    renderNews(postsData, viewsData, true);
-
-    const feedEl = document.getElementById("newsFeed");
-    if (feedEl && !postsData && !cachedPosts) {
-      feedEl.innerHTML = "<p style='text-align:center; color:#475569;'>تعذر جلب الأخبار من Firebase حالياً، اضغط تحديث الأخبار أو تحقق من الاتصال.</p>";
-    }
-    if (showToast) alert("تم تحديث الأخبار");
-  });
-}
-
-function validateKnownGmail(rawEmail) {
-  const email = String(rawEmail || "").trim().toLowerCase();
-  if (!email.endsWith("@gmail.com")) return { ok: false, reason: "يُسمح فقط ببريد @gmail.com." };
-  const parts = email.split("@");
-  if (parts.length !== 2) return { ok: false, reason: "صيغة البريد غير صحيحة." };
-  const localPart = parts[0];
-  if (!/^[a-z0-9._-]+$/.test(localPart)) return { ok: false, reason: "البريد يحتوي على رموز غير مسموحة." };
-  if (localPart.startsWith(".") || localPart.endsWith(".") || localPart.includes("..")) return { ok: false, reason: "تنسيق النقاط غير صحيح." };
-  if (localPart.length < 4) return { ok: false, reason: "البريد قصير جداً." };
-  if (/^\d+$/.test(localPart)) return { ok: false, reason: "لا يُقبل بريد أرقام فقط." };
-  if (/(.)\1{3,}/.test(localPart)) return { ok: false, reason: "البريد يبدو عشوائياً." };
-  const blocked = ["test", "fake", "spam", "temp", "dummy", "asdf", "qwerty", "abc", "abcd", "1234", "12345", "noreply", "no-reply", "admin", "user"];
-  if (blocked.some(w => localPart === w || localPart.includes(w))) return { ok: false, reason: "يرجى استخدام بريد Gmail معروف." };
-  return { ok: true, email };
-}
-
-function submitValidatedMessage(event) {
-  event.preventDefault();
-  const nameEl = document.getElementById("senderName");
-  const emailEl = document.getElementById("senderEmail");
-  const subjectEl = document.getElementById("senderSubject");
-  const messageEl = document.getElementById("senderMessage");
-  const statusEl = document.getElementById("contactStatusMsg");
-  const btnEl = document.getElementById("sendMsgBtn");
-
-  const name = (nameEl.value || "").trim();
-  const subject = (subjectEl.value || "").trim() || "رسالة من موقع k360";
-  const message = (messageEl.value || "").trim();
-  const check = validateKnownGmail(emailEl.value);
-
-  if (!check.ok) {
-    statusEl.style.color = "#c62828";
-    statusEl.textContent = check.reason;
-    return;
-  }
-  if (name.length < 3 || message.length < 5) {
-    statusEl.style.color = "#c62828";
-    statusEl.textContent = "يرجى إدخال اسم واضح ونص لا يقل عن 5 أحرف.";
-    return;
-  }
-
-  btnEl.disabled = true;
-  statusEl.style.color = "#0f4e9a";
-  statusEl.textContent = "جاري الإرسال...";
-
-  fetch(`${DB_URL}/siteMessages.json`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ name, email: check.email, _subject: subject, message, sentAt: new Date().toISOString() })
-  })
-    .then(r => {
-      if (!r.ok) throw new Error();
-      nameEl.value = "";
-      emailEl.value = "";
-      subjectEl.value = "";
-      messageEl.value = "";
-      statusEl.style.color = "#2e7d32";
-      statusEl.textContent = "تم إرسال رسالتك بنجاح.";
-    })
-    .catch(() => {
-      statusEl.style.color = "#c62828";
-      statusEl.textContent = "تعذر الإرسال حالياً.";
-    })
-    .finally(() => { btnEl.disabled = false; });
-}
-
-syncAdminBarUI();
-enableCopyAndImageProtection();
-loadLiveFeed(false);
-</script>
-
-<script data-cfasync="false" src="https://bicea.org/14/371c3c390b56250327e975f32d1dab1c"></script>
-</body>
-</html>
+    <section class="k360-admin-editor" id="k360EditPanel" aria-label="تعديل الخبر">
+      <h3>✏️ صفحة تعديل الخبر (إدارة الموقع)</h3>
+      <div class="k360-admin-grid">
+        <div>
+          <label for="editPostSelect" style="display:block; font-size:12px; font-weight:700; margin-bottom:4px;">اختر الخبر المراد تعديله</label>
+          <select id="editPostSelect" onchange="onSelectPostToEdit()"></select>
+        </div>
+        <div>
+          <label for="editPostTitle" style="display:block; font-size:12px; font-weight:700; margin-bottom:4px;">عنوان الخبر</label>
+          <input type="text" id="editPostTitle" placeholder="عنوان الخبر">
+        </div>
+        <div>
+          <label for="editPostDate" style="display:block; font-size:12px; font-weight:700; margin-bottom:4px;">التاريخ</label>
+          <input type="text" id="editPostDate" placeholder="مثال: 2 ديسمبر 2026">
+        </div>
+        <div>
+          <label for="editPostImg" style="display:block; font-size:12px; font-weight:700; margin-bottom:4px;">رابط الصورة (اختياري)</label>
+          <input type="text" id="editPostImg" placeholder="https://...">
+        </div>
+        <div>
+          <label for="editPostBody" style="display:block; font-size:12px; font-weight:700; margin-bottom:4px;">نص الخبر</label>
+          <textarea id="editPostBody" placeholder="اكتب تفاصيل الخبر هنا..."></textarea>
+        </div>
+        <div class="k360-admin-btns">
+          <button type="button" class="btn-save-edit" onclick="savePostEdit()">💾 حفظ التعديلات</button>
+          <button type="button" class="btn-cancel-edit" onclick="closeEditPanel()">إغلاق</button>
+        </div>
+        <div class="mail-status" id="editPostStatus"></div>
+      </div>
+    </section>
+  </header>
   <div class="header-ads-bar">
     <div class="header-grid">
       <div class="header-ad-slot" id="headerAdRight">مساحة إعلانية يمين</div>
@@ -1041,6 +1104,7 @@ function renderNews(postsData, viewsData, shouldScrollToTarget = true) {
       <article class="news-card" id="${escapeText(id)}">
         <div class="k360-news-topbar">
           <span class="k360-news-badge">${index === 0 && !targetPostId ? "الخبر الأبرز" : "krater360 • تغطية إخبارية"}</span>
+          <span class="k360-card-en-brand">krater360</span>
           <span class="news-date">${date}</span>
         </div>
         ${imgHtml}
@@ -1054,7 +1118,7 @@ function renderNews(postsData, viewsData, shouldScrollToTarget = true) {
             <button type="button" class="btn-delete-post" onclick="deletePost('${escapeText(id)}')">حذف المنشور</button>
           </div>
           <div class="k360-news-footer">
-            <span class="k360-news-source">منصة krater360</span>
+            <span class="k360-news-source">krater360</span>
             <span class="k360-post-views">المشاهدات: <strong>${views}</strong></span>
           </div>
         </div>
