@@ -325,6 +325,9 @@
       background: rgba(255, 255, 255, 0.14);
       border-radius: 14px;
       overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
     }
     .k360-news-media img {
       display: block;
@@ -460,7 +463,7 @@
     }
     .btn-more-news:hover { background: #1565c0; }
 
-    /* لوحة تعديل الأخبار في أعلى الصفحة */
+    /* لوحة الأدمن (إنشاء وتعديل الأخبار) في أعلى الصفحة */
     .k360-admin-editor {
       display: none;
       max-width: 900px;
@@ -473,10 +476,37 @@
       color: #0f172a;
     }
     .k360-admin-editor.open { display: block; }
+    .k360-admin-header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
     .k360-admin-editor h3 {
-      margin: 0 0 12px;
+      margin: 0;
       color: #0d47a1;
       font-size: 18px;
+    }
+    .k360-admin-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .k360-tab-btn {
+      background: #e2e8f0;
+      color: #0f172a;
+      border: none;
+      padding: 7px 14px;
+      border-radius: 7px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .k360-tab-btn.active {
+      background: #0d47a1;
+      color: #ffffff;
     }
     .k360-admin-grid {
       display: flex;
@@ -496,11 +526,55 @@
       background: #ffffff;
     }
     .k360-admin-grid textarea { min-height: 110px; resize: vertical; }
+    .k360-multi-preview {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+    .k360-thumb-item {
+      position: relative;
+      width: 84px;
+      height: 68px;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid #cbd5e1;
+      background: #f1f5f9;
+    }
+    .k360-thumb-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .k360-thumb-remove {
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      background: rgba(211, 47, 47, 0.9);
+      color: #ffffff;
+      border: none;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 1px 5px;
+      cursor: pointer;
+    }
     .k360-admin-btns {
       display: flex;
       gap: 10px;
       flex-wrap: wrap;
       margin-top: 4px;
+    }
+    .btn-publish-new {
+      background: #0d47a1;
+      color: #fff;
+      border: none;
+      padding: 9px 18px;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
     }
     .btn-save-edit {
       background: #1b5e20;
@@ -601,7 +675,7 @@
   <div class="k360-top-admin-bar" id="k360TopAdminBar">
     <div class="k360-top-admin-inner">
       <span class="k360-admin-status-badge" id="k360AdminStatusBadge">⚙️ إدارة الموقع</span>
-      <button type="button" class="k360-top-admin-btn" id="k360TopAdminBtn" onclick="toggleAdminPrompt()">دخول الإدارة / تعديل خبر</button>
+      <button type="button" class="k360-top-admin-btn" id="k360TopAdminBtn" onclick="toggleAdminPrompt()">دخول الإدارة / نشر وتعديل خبر</button>
     </div>
   </div>
 
@@ -628,31 +702,50 @@
       </div>
     </div>
 
-    <section class="k360-admin-editor" id="k360EditPanel" aria-label="تعديل الخبر">
-      <h3>✏️ صفحة تعديل الخبر (إدارة الموقع)</h3>
+    <section class="k360-admin-editor" id="k360EditPanel" aria-label="لوحة الأدمن">
+      <div class="k360-admin-header-row">
+        <h3 id="k360AdminModeTitle">📰 إنشاء خبر جديد (لوحة الأدمن)</h3>
+        <div class="k360-admin-tabs">
+          <button type="button" class="k360-tab-btn active" id="tabCreateBtn" onclick="switchAdminMode('create')">➕ إنشاء خبر جديد</button>
+          <button type="button" class="k360-tab-btn" id="tabEditBtn" onclick="switchAdminMode('edit')">✏️ تعديل خبر</button>
+        </div>
+      </div>
+
       <div class="k360-admin-grid">
-        <div>
+        <div id="editSelectWrapper" style="display:none;">
           <label for="editPostSelect" style="display:block; font-size:12px; font-weight:700; margin-bottom:4px;">اختر الخبر المراد تعديله</label>
           <select id="editPostSelect" onchange="onSelectPostToEdit()"></select>
         </div>
+
         <div>
           <label for="editPostTitle" style="display:block; font-size:12px; font-weight:700; margin-bottom:4px;">عنوان الخبر</label>
           <input type="text" id="editPostTitle" placeholder="عنوان الخبر">
         </div>
+
         <div>
           <label for="editPostDate" style="display:block; font-size:12px; font-weight:700; margin-bottom:4px;">التاريخ</label>
           <input type="text" id="editPostDate" placeholder="مثال: 2 ديسمبر 2026">
         </div>
+
         <div>
-          <label for="editPostImg" style="display:block; font-size:12px; font-weight:700; margin-bottom:4px;">رابط الصورة (اختياري)</label>
-          <input type="text" id="editPostImg" placeholder="https://...">
+          <label for="editPostPhoneImages" style="display:block; font-size:12px; font-weight:700; margin-bottom:4px;">إدراج عدة صور من الهاتف (يتم رفعها إلى Firebase)</label>
+          <input type="file" id="editPostPhoneImages" accept="image/*" multiple onchange="handlePhoneImagesSelect(event)">
+          <div class="k360-multi-preview" id="adminImagesPreview"></div>
         </div>
+
+        <div>
+          <label for="editPostImg" style="display:block; font-size:12px; font-weight:700; margin-bottom:4px;">روابط صور إضافية (اختياري - رابط أو أكثر مفصول بسطر جديد)</label>
+          <textarea id="editPostImg" rows="2" style="min-height:60px;" placeholder="https://..." onchange="syncImageUrlsFromField()"></textarea>
+        </div>
+
         <div>
           <label for="editPostBody" style="display:block; font-size:12px; font-weight:700; margin-bottom:4px;">نص الخبر</label>
           <textarea id="editPostBody" placeholder="اكتب تفاصيل الخبر هنا..."></textarea>
         </div>
+
         <div class="k360-admin-btns">
-          <button type="button" class="btn-save-edit" onclick="savePostEdit()">💾 حفظ التعديلات</button>
+          <button type="button" class="btn-publish-new" id="publishNewBtn" onclick="publishNewPost()">🚀 نشر الخبر الجديد</button>
+          <button type="button" class="btn-save-edit" id="saveEditBtn" style="display:none;" onclick="savePostEdit()">💾 حفظ التعديلات</button>
           <button type="button" class="btn-cancel-edit" onclick="closeEditPanel()">إغلاق</button>
         </div>
         <div class="mail-status" id="editPostStatus"></div>
@@ -727,6 +820,9 @@ let currentPostsMap = {};
 let latestPostsData = null;
 let latestViewsData = null;
 let visibleNewsLimit = NEWS_BATCH_SIZE;
+let adminPanelMode = "create";
+let uploadedPhoneImages = [];
+let manualUrlImages = [];
 
 function escapeText(str) {
   return String(str || "")
@@ -826,8 +922,170 @@ function syncAdminBarUI() {
     badge.textContent = isLoggedIn ? "⚙️ إدارة الموقع (مفعّلة)" : "⚙️ إدارة الموقع";
   }
   if (topBtn) {
-    if (!isLoggedIn) topBtn.textContent = "دخول الإدارة / تعديل خبر";
-    else topBtn.textContent = isPanelOpen ? "إخفاء لوحة التعديل" : "إظهار لوحة التعديل";
+    if (!isLoggedIn) topBtn.textContent = "دخول الإدارة / نشر وتعديل خبر";
+    else topBtn.textContent = isPanelOpen ? "إخفاء لوحة الإدارة" : "إظهار لوحة الإدارة";
+  }
+}
+
+function getCombinedImagesList() {
+  return [...uploadedPhoneImages, ...manualUrlImages].filter(Boolean);
+}
+
+function renderAdminImagesPreview() {
+  const previewEl = document.getElementById("adminImagesPreview");
+  if (!previewEl) return;
+
+  const thumbs = [];
+  uploadedPhoneImages.forEach((src, idx) => {
+    thumbs.push(`
+      <div class="k360-thumb-item" title="صورة من الهاتف">
+        <img src="${escapeText(src)}" alt="">
+        <button type="button" class="k360-thumb-remove" onclick="removePhoneImage(${idx})">×</button>
+      </div>
+    `);
+  });
+  manualUrlImages.forEach((src, idx) => {
+    thumbs.push(`
+      <div class="k360-thumb-item" title="رابط صورة">
+        <img src="${escapeText(src)}" alt="">
+        <button type="button" class="k360-thumb-remove" onclick="removeManualUrlImage(${idx})">×</button>
+      </div>
+    `);
+  });
+
+  previewEl.innerHTML = thumbs.join("");
+}
+
+function removePhoneImage(index) {
+  uploadedPhoneImages.splice(index, 1);
+  renderAdminImagesPreview();
+}
+
+function removeManualUrlImage(index) {
+  manualUrlImages.splice(index, 1);
+  const imgEl = document.getElementById("editPostImg");
+  if (imgEl) imgEl.value = manualUrlImages.join("\n");
+  renderAdminImagesPreview();
+}
+
+function syncImageUrlsFromField() {
+  const imgEl = document.getElementById("editPostImg");
+  if (!imgEl) return;
+  manualUrlImages = String(imgEl.value || "")
+    .split(/\n+/)
+    .map(u => u.trim())
+    .filter(Boolean);
+  renderAdminImagesPreview();
+}
+
+function compressImageFileToDataUrl(file, maxWidth = 900, quality = 0.72) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        let w = img.width;
+        let h = img.height;
+        if (w > maxWidth) {
+          h = Math.round((h * maxWidth) / w);
+          w = maxWidth;
+        }
+        const canvas = document.createElement("canvas");
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, w, h);
+        resolve(canvas.toDataURL("image/jpeg", quality));
+      };
+      img.onerror = reject;
+      img.src = reader.result;
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+function handlePhoneImagesSelect(event) {
+  const files = Array.from((event && event.target && event.target.files) || []);
+  const statusEl = document.getElementById("editPostStatus");
+  if (!files.length) return;
+
+  if (statusEl) {
+    statusEl.style.color = "#0f4e9a";
+    statusEl.textContent = `جاري تجهيز ${files.length} صورة من الهاتف...`;
+  }
+
+  Promise.all(files.map(f => compressImageFileToDataUrl(f)))
+    .then(dataUrls => {
+      uploadedPhoneImages = [...uploadedPhoneImages, ...dataUrls];
+      renderAdminImagesPreview();
+      if (event.target) event.target.value = "";
+      if (statusEl) {
+        statusEl.style.color = "#2e7d32";
+        statusEl.textContent = `تم تجهيز ${dataUrls.length} صورة بنجاح وجاهزة للرفع إلى Firebase.`;
+      }
+    })
+    .catch(() => {
+      if (statusEl) {
+        statusEl.style.color = "#c62828";
+        statusEl.textContent = "تعذر قراءة بعض الصور المختارة من الهاتف.";
+      }
+    });
+}
+
+function clearCreateFormFields() {
+  const titleEl = document.getElementById("editPostTitle");
+  const dateEl = document.getElementById("editPostDate");
+  const imgEl = document.getElementById("editPostImg");
+  const bodyEl = document.getElementById("editPostBody");
+  const statusEl = document.getElementById("editPostStatus");
+
+  const now = new Date();
+  const formattedDate = now.toLocaleDateString("ar-EG", {
+    day: "numeric",
+    month: "long",
+    year: "numeric"
+  });
+
+  if (titleEl) titleEl.value = "";
+  if (dateEl) dateEl.value = formattedDate;
+  if (imgEl) imgEl.value = "";
+  if (bodyEl) bodyEl.value = "";
+  if (statusEl) statusEl.textContent = "";
+
+  uploadedPhoneImages = [];
+  manualUrlImages = [];
+  renderAdminImagesPreview();
+}
+
+function switchAdminMode(mode) {
+  adminPanelMode = mode === "edit" ? "edit" : "create";
+  const titleHeading = document.getElementById("k360AdminModeTitle");
+  const tabCreateBtn = document.getElementById("tabCreateBtn");
+  const tabEditBtn = document.getElementById("tabEditBtn");
+  const editSelectWrapper = document.getElementById("editSelectWrapper");
+  const publishNewBtn = document.getElementById("publishNewBtn");
+  const saveEditBtn = document.getElementById("saveEditBtn");
+  const statusEl = document.getElementById("editPostStatus");
+
+  if (statusEl) statusEl.textContent = "";
+
+  if (adminPanelMode === "create") {
+    if (titleHeading) titleHeading.textContent = "📰 إنشاء خبر جديد (لوحة الأدمن)";
+    if (tabCreateBtn) tabCreateBtn.classList.add("active");
+    if (tabEditBtn) tabEditBtn.classList.remove("active");
+    if (editSelectWrapper) editSelectWrapper.style.display = "none";
+    if (publishNewBtn) publishNewBtn.style.display = "inline-block";
+    if (saveEditBtn) saveEditBtn.style.display = "none";
+    clearCreateFormFields();
+  } else {
+    if (titleHeading) titleHeading.textContent = "✏️ تعديل خبر (لوحة الأدمن)";
+    if (tabCreateBtn) tabCreateBtn.classList.remove("active");
+    if (tabEditBtn) tabEditBtn.classList.add("active");
+    if (editSelectWrapper) editSelectWrapper.style.display = "block";
+    if (publishNewBtn) publishNewBtn.style.display = "none";
+    if (saveEditBtn) saveEditBtn.style.display = "inline-block";
+    onSelectPostToEdit();
   }
 }
 
@@ -845,10 +1103,13 @@ function populateEditSelect(list) {
   if (previousValue && currentPostsMap[previousValue]) {
     selectEl.value = previousValue;
   }
-  onSelectPostToEdit();
+  if (adminPanelMode === "edit") {
+    onSelectPostToEdit();
+  }
 }
 
 function onSelectPostToEdit() {
+  if (adminPanelMode !== "edit") return;
   const selectEl = document.getElementById("editPostSelect");
   const titleEl = document.getElementById("editPostTitle");
   const dateEl = document.getElementById("editPostDate");
@@ -864,12 +1125,24 @@ function onSelectPostToEdit() {
     dateEl.value = "";
     imgEl.value = "";
     bodyEl.value = "";
+    uploadedPhoneImages = [];
+    manualUrlImages = [];
+    renderAdminImagesPreview();
     return;
   }
 
   titleEl.value = post.title || "";
   dateEl.value = post.date || "";
-  imgEl.value = post.img || "";
+
+  const allImgs = Array.isArray(post.images) && post.images.length
+    ? post.images
+    : (post.img ? [post.img] : []);
+
+  uploadedPhoneImages = allImgs.filter(src => String(src || "").startsWith("data:image/"));
+  manualUrlImages = allImgs.filter(src => !String(src || "").startsWith("data:image/"));
+  imgEl.value = manualUrlImages.join("\n");
+  renderAdminImagesPreview();
+
   bodyEl.value = Array.isArray(post.paragraphs)
     ? post.paragraphs.join("\n\n")
     : (post.body || "");
@@ -882,6 +1155,7 @@ function openEditPost(postId) {
     toggleAdminPrompt();
     if (!document.body.classList.contains("admin-mode")) return;
   }
+  switchAdminMode("edit");
   if (panelEl) panelEl.classList.add("open");
   syncAdminBarUI();
 
@@ -903,15 +1177,78 @@ function closeEditPanel() {
   syncAdminBarUI();
 }
 
+function publishNewPost() {
+  const titleEl = document.getElementById("editPostTitle");
+  const dateEl = document.getElementById("editPostDate");
+  const bodyEl = document.getElementById("editPostBody");
+  const statusEl = document.getElementById("editPostStatus");
+  const btnEl = document.getElementById("publishNewBtn");
+  if (!titleEl || !bodyEl || !statusEl) return;
+
+  syncImageUrlsFromField();
+  const images = getCombinedImagesList();
+  const title = (titleEl.value || "").trim();
+  const date = (dateEl ? dateEl.value : "").trim();
+  const rawBody = (bodyEl.value || "").trim();
+
+  if (!title || !rawBody) {
+    statusEl.style.color = "#c62828";
+    statusEl.textContent = "يرجى إدخال عنوان الخبر ونصه قبل النشر.";
+    return;
+  }
+
+  const nowTs = Date.now();
+  const postId = "post_" + nowTs + "_" + Math.random().toString(36).slice(2, 6);
+  const paragraphs = rawBody.split(/\n+/).map(p => p.trim()).filter(Boolean);
+  const primaryImg = images.length ? images[0] : "";
+
+  const newPayload = {
+    id: postId,
+    title,
+    date,
+    img: primaryImg,
+    images,
+    body: rawBody,
+    paragraphs,
+    createdAt: nowTs,
+    publishedAt: new Date().toISOString()
+  };
+
+  if (btnEl) btnEl.disabled = true;
+  statusEl.style.color = "#0f4e9a";
+  statusEl.textContent = "جاري رفع الخبر والصور إلى Firebase...";
+
+  fetch(`${DB_URL}/posts/${encodeURIComponent(postId)}.json`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(newPayload)
+  })
+    .then(r => {
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      clearCreateFormFields();
+      statusEl.style.color = "#2e7d32";
+      statusEl.textContent = "تم نشر الخبر ورفع الصور إلى Firebase بنجاح.";
+      loadLiveFeed(false);
+    })
+    .catch(() => {
+      statusEl.style.color = "#c62828";
+      statusEl.textContent = "تعذر نشر الخبر حالياً، تأكد من الاتصال أو حجم الصور.";
+    })
+    .finally(() => {
+      if (btnEl) btnEl.disabled = false;
+    });
+}
+
 function savePostEdit() {
   const selectEl = document.getElementById("editPostSelect");
   const titleEl = document.getElementById("editPostTitle");
   const dateEl = document.getElementById("editPostDate");
-  const imgEl = document.getElementById("editPostImg");
   const bodyEl = document.getElementById("editPostBody");
   const statusEl = document.getElementById("editPostStatus");
   if (!selectEl || !titleEl || !bodyEl || !statusEl) return;
 
+  syncImageUrlsFromField();
+  const images = getCombinedImagesList();
   const postId = selectEl.value;
   const existing = currentPostsMap[postId];
   if (!postId || !existing) {
@@ -922,7 +1259,6 @@ function savePostEdit() {
 
   const title = (titleEl.value || "").trim();
   const date = (dateEl ? dateEl.value : "").trim();
-  const img = (imgEl ? imgEl.value : "").trim();
   const rawBody = (bodyEl.value || "").trim();
   if (!title || !rawBody) {
     statusEl.style.color = "#c62828";
@@ -931,12 +1267,14 @@ function savePostEdit() {
   }
 
   const paragraphs = rawBody.split(/\n+/).map(p => p.trim()).filter(Boolean);
+  const primaryImg = images.length ? images[0] : "";
   const updatedPayload = {
     ...existing,
     id: postId,
     title,
     date,
-    img,
+    img: primaryImg,
+    images,
     body: rawBody,
     paragraphs,
     updatedAt: new Date().toISOString()
@@ -973,11 +1311,14 @@ function toggleAdminPrompt() {
   if (code === null) return;
   if (isValidAdminCode(code)) {
     document.body.classList.add("admin-mode");
-    if (panelEl) panelEl.classList.add("open");
     const list = Object.values(currentPostsMap).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
     populateEditSelect(list);
+    switchAdminMode("create");
+    if (panelEl) {
+      panelEl.classList.add("open");
+      panelEl.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
     syncAdminBarUI();
-    if (panelEl) panelEl.scrollIntoView({ behavior: "smooth", block: "start" });
   } else {
     alert("الرمز غير صحيح");
   }
@@ -1091,8 +1432,12 @@ function renderNews(postsData, viewsData, shouldScrollToTarget = true) {
     const views = Number(viewsMap[id]) || 0;
     const isLeadOpen = (index === 0) || !!targetPostId;
 
-    const imgHtml = (post.img && String(post.img).trim())
-      ? `<div class="k360-news-media"><img src="${escapeText(post.img)}" alt="${title}" loading="lazy"></div>`
+    const postImages = Array.isArray(post.images) && post.images.length
+      ? post.images
+      : ((post.img && String(post.img).trim()) ? [String(post.img).trim()] : []);
+
+    const imgHtml = postImages.length
+      ? `<div class="k360-news-media">${postImages.map(src => `<img src="${escapeText(src)}" alt="${title}" loading="lazy">`).join("")}</div>`
       : "";
 
     const paragraphs = Array.isArray(post.paragraphs)
