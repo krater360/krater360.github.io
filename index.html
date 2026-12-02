@@ -379,13 +379,46 @@
     body.admin-mode .btn-edit-post,
     body.admin-mode .btn-delete-post { display: inline-block; }
 
-    /* لوحة تعديل الأخبار للإدارة */
+    /* فاصل وعبارة المزيد من الأخبار كل 15 خبراً */
+    .k360-more-divider {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-right: 4px solid #0d47a1;
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin: 22px auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+    }
+    .k360-more-label {
+      font-size: 14px;
+      font-weight: 800;
+      color: #0f172a;
+    }
+    .btn-more-news {
+      background: #0d47a1;
+      color: #ffffff;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .btn-more-news:hover { background: #1565c0; }
+
+    /* لوحة الإدارة في رأس الصفحة */
     .k360-admin-editor {
       display: none;
+      max-width: 900px;
       background: #ffffff;
       border-radius: 14px;
       padding: 18px;
-      margin: 20px auto;
+      margin: 14px auto 0;
       box-shadow: var(--shadow);
       border: 2px solid #0d47a1;
     }
@@ -535,27 +568,7 @@
         </div>
       </div>
     </div>
-  </header>
 
-  <div class="header-ads-bar">
-    <div class="header-grid">
-      <div class="header-ad-slot" id="headerAdRight">مساحة إعلانية يمين</div>
-      <div class="header-ad-slot" id="headerAdLeft">
-        <script>
-          atOptions = {
-            'key' : '02fe15a1f8dbe9c33512a3e3ea1678b3',
-            'format' : 'iframe',
-            'height' : 250,
-            'width' : 300,
-            'params' : {}
-          };
-        </script>
-        <script data-cfasync="false" src="https://bicea.org/22/02fe15a1f8dbe9c33512a3e3ea1678b3"></script>
-      </div>
-    </div>
-  </div>
-
-  <main class="container">
     <section class="k360-admin-editor" id="k360EditPanel" aria-label="تعديل الخبر">
       <h3>✏️ صفحة تعديل الخبر (لوحة الإدارة)</h3>
       <div class="k360-admin-grid">
@@ -586,7 +599,26 @@
         <div class="mail-status" id="editPostStatus"></div>
       </div>
     </section>
+  </header>
+  <div class="header-ads-bar">
+    <div class="header-grid">
+      <div class="header-ad-slot" id="headerAdRight">مساحة إعلانية يمين</div>
+      <div class="header-ad-slot" id="headerAdLeft">
+        <script>
+          atOptions = {
+            'key' : '02fe15a1f8dbe9c33512a3e3ea1678b3',
+            'format' : 'iframe',
+            'height' : 250,
+            'width' : 300,
+            'params' : {}
+          };
+        </script>
+        <script data-cfasync="false" src="https://bicea.org/22/02fe15a1f8dbe9c33512a3e3ea1678b3"></script>
+      </div>
+    </div>
+  </div>
 
+  <main class="container">
     <section id="newsFeed">
       <p style="text-align:center; color:#475569;">جاري تحميل الأخبار...</p>
     </section>
@@ -631,8 +663,12 @@ const DB_URL = "https://krater360-2019f-default-rtdb.firebaseio.com";
 const CACHE_POSTS_KEY = "k360_cached_posts_v3";
 const CACHE_VIEWS_KEY = "k360_cached_views_v3";
 const CACHE_ADS_KEY = "k360_cached_ads_v3";
-const ADMIN_PASS_DIGEST = "b77b3d17e58cb3e24e046f02a2e554d1be751fdbf46a64c225bb74a237c3389b";
+const ADMIN_SIG = "0x44f5f039";
+const NEWS_BATCH_SIZE = 15;
 let currentPostsMap = {};
+let latestPostsData = null;
+let latestViewsData = null;
+let visibleNewsLimit = NEWS_BATCH_SIZE;
 
 function escapeText(str) {
   return String(str || "")
@@ -652,6 +688,7 @@ function fetchWithTimeout(url, ms = 8000) {
     })
     .finally(() => clearTimeout(timer));
 }
+
 function enableCopyAndImageProtection() {
   document.addEventListener("contextmenu", e => {
     if (!e.target.closest("input, textarea, select")) e.preventDefault();
@@ -701,12 +738,18 @@ function deletePost(postId) {
     .catch(() => alert("تعذر حذف المنشور"));
 }
 
-async function digestSecret(plainText) {
-  const encoded = new TextEncoder().encode(String(plainText || ""));
-  const hashBuffer = await crypto.subtle.digest("SHA-256", encoded);
-  return Array.from(new Uint8Array(hashBuffer))
-    .map(b => b.toString(16).padStart(2, "0"))
-    .join("");
+function computeCodeSig(input) {
+  const str = String(input || "").trim();
+  let h1 = 0x811c9dc5;
+  let h2 = 0x01000193;
+  for (let i = 0; i < str.length; i++) {
+    const c = str.charCodeAt(i);
+    h1 ^= c;
+    h1 = Math.imul(h1, 0x01000193);
+    h2 = Math.imul(h2 ^ c, 0x27d4eb2d);
+  }
+  const combined = ((h1 ^ (h2 >>> 8)) >>> 0).toString(16).padStart(8, "0");
+  return "0x" + combined;
 }
 
 function populateEditSelect(list) {
@@ -834,21 +877,27 @@ function savePostEdit() {
     });
 }
 
-async function toggleAdminPrompt() {
+function toggleAdminPrompt() {
   if (document.body.classList.contains("admin-mode")) {
     document.body.classList.remove("admin-mode");
     return;
   }
   const code = prompt("أدخل رمز الإدارة:");
   if (code === null) return;
-  const enteredDigest = await digestSecret(code.trim());
-  if (enteredDigest === ADMIN_PASS_DIGEST) {
+  if (computeCodeSig(code) === ADMIN_SIG) {
     document.body.classList.add("admin-mode");
     const list = Object.values(currentPostsMap).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
     populateEditSelect(list);
+    const panelEl = document.getElementById("k360EditPanel");
+    if (panelEl) panelEl.scrollIntoView({ behavior: "smooth", block: "start" });
   } else {
     alert("الرمز غير صحيح");
   }
+}
+
+function loadMoreNews() {
+  visibleNewsLimit += NEWS_BATCH_SIZE;
+  renderNews(latestPostsData, latestViewsData, false);
 }
 
 function recordPostView(postId) {
@@ -908,9 +957,12 @@ function renderAds(adsData) {
   }
 }
 
-function renderNews(postsData, viewsData) {
+function renderNews(postsData, viewsData, shouldScrollToTarget = true) {
   const feedEl = document.getElementById("newsFeed");
   if (!feedEl) return;
+
+  latestPostsData = postsData;
+  latestViewsData = viewsData;
 
   if (!postsData || typeof postsData !== "object") {
     currentPostsMap = {};
@@ -934,12 +986,17 @@ function renderNews(postsData, viewsData) {
   renderTicker(list);
 
   let displayList = list;
+  let hasMorePosts = false;
   if (targetPostId && postsData[targetPostId]) {
     displayList = [{ ...(postsData[targetPostId] || {}), id: targetPostId }];
     recordPostView(targetPostId);
+  } else {
+    hasMorePosts = list.length > visibleNewsLimit;
+    displayList = list.slice(0, visibleNewsLimit);
   }
 
-  feedEl.innerHTML = displayList.map((post, index) => {
+  let htmlParts = [];
+  displayList.forEach((post, index) => {
     const id = post.id || "";
     const title = escapeText(post.title || "بدون عنوان");
     const date = escapeText(post.date || "");
@@ -955,7 +1012,7 @@ function renderNews(postsData, viewsData) {
       : String(post.body || "").split(/\n+/).map(p => p.trim()).filter(Boolean);
     const bodyHtml = paragraphs.map(p => `<p>${escapeText(p)}</p>`).join("");
 
-    return `
+    htmlParts.push(`
       <article class="news-card" id="${escapeText(id)}">
         <div class="k360-news-topbar">
           <span class="k360-news-badge">${index === 0 && !targetPostId ? "الخبر الأبرز" : "krater360 • تغطية إخبارية"}</span>
@@ -977,10 +1034,32 @@ function renderNews(postsData, viewsData) {
           </div>
         </div>
       </article>
-    `;
-  }).join("");
+    `);
 
-  if (targetPostId && postsData[targetPostId]) {
+    const isEndOfBatch = ((index + 1) % NEWS_BATCH_SIZE === 0);
+    const hasRemainingAfterBatch = (index + 1 < displayList.length) || hasMorePosts;
+    if (!targetPostId && isEndOfBatch && hasRemainingAfterBatch) {
+      htmlParts.push(`
+        <div class="k360-more-divider">
+          <span class="k360-more-label">المزيد من الأخبار</span>
+          ${hasMorePosts ? `<button type="button" class="btn-more-news" onclick="loadMoreNews()">عرض المزيد من الأخبار</button>` : ""}
+        </div>
+      `);
+    }
+  });
+
+  if (!targetPostId && hasMorePosts && (displayList.length % NEWS_BATCH_SIZE !== 0)) {
+    htmlParts.push(`
+      <div class="k360-more-divider">
+        <span class="k360-more-label">المزيد من الأخبار</span>
+        <button type="button" class="btn-more-news" onclick="loadMoreNews()">عرض المزيد من الأخبار</button>
+      </div>
+    `);
+  }
+
+  feedEl.innerHTML = htmlParts.join("");
+
+  if (shouldScrollToTarget && targetPostId && postsData[targetPostId]) {
     requestAnimationFrame(() => {
       const targetTitle = document.getElementById("title-" + targetPostId);
       const targetCard = document.getElementById(targetPostId);
@@ -1001,7 +1080,7 @@ function loadLiveFeed(showToast = false) {
   } catch (_) {}
 
   if (cachedAds) renderAds(cachedAds);
-  if (cachedPosts) renderNews(cachedPosts, cachedViews);
+  if (cachedPosts) renderNews(cachedPosts, cachedViews, true);
 
   Promise.all([
     fetchWithTimeout(`${DB_URL}/posts.json`).catch(() => cachedPosts),
@@ -1015,7 +1094,7 @@ function loadLiveFeed(showToast = false) {
     } catch (_) {}
 
     renderAds(adsData);
-    renderNews(postsData, viewsData);
+    renderNews(postsData, viewsData, true);
 
     const feedEl = document.getElementById("newsFeed");
     if (feedEl && !postsData && !cachedPosts) {
