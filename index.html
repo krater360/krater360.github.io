@@ -61,7 +61,6 @@
       user-drag: none;
     }
 
-    /* شريط إدارة ظاهر في أعلى الصفحة */
     .k360-top-admin-bar {
       background: #071e46;
       color: #ffffff;
@@ -165,7 +164,6 @@
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.14);
     }
 
-    /* شريط آخر الأخبار المتحرك بسرعة مخففة للنصف (48s) */
     .k360-ticker-bar {
       display: flex;
       align-items: stretch;
@@ -278,7 +276,6 @@
       padding: 0 12px;
     }
 
-    /* إطار بطاقة الخبر المستوحى من التصميم المرفق */
     .news-card {
       position: relative;
       background: linear-gradient(180deg, #6e2727 0%, #581e1e 46%, #ffffff 46%, #ffffff 100%);
@@ -388,7 +385,6 @@
       display: inline-block;
     }
 
-    /* إخفاء المشاهدات عن الزائر العادي */
     .k360-post-views { display: none; }
     body.admin-mode .k360-post-views { display: inline; }
 
@@ -433,7 +429,6 @@
     body.admin-mode .btn-edit-post,
     body.admin-mode .btn-delete-post { display: inline-block; }
 
-    /* فاصل وعبارة المزيد من الأخبار كل 15 خبراً */
     .k360-more-divider {
       background: #ffffff;
       border: 1px solid #cbd5e1;
@@ -465,7 +460,6 @@
     }
     .btn-more-news:hover { background: #1565c0; }
 
-    /* لوحة الأدمن (إنشاء وتعديل الأخبار) في أعلى الصفحة */
     .k360-admin-editor {
       display: none;
       max-width: 900px;
@@ -775,1007 +769,799 @@
         <div class="k360-admin-tabs">
           <button type="button" class="k360-tab-btn active" id="tabCreateBtn" onclick="switchAdminMode('create')">➕ إنشاء خبر جديد</button>
           <button type="button" class="k360-tab-btn" id="tabEditBtn" onclick="switchAdminMode('edit')">✏️ تعديل خبر</button>
-          <button type="button" class="k360-token-icon-btn" id="tokenIconBtn" onclick="toggleTokenBox()" title="تسجيل التوكن">🔑 تسجيل التوكن</button>
+          <button type="button" class="k360-token-icon-btn" id="tokenIconBtn" onclick="toggleTokenBox()" title="تسجيل التوكن والتحقق">🔑 تسجيل التوكن</button>
         </div>
       </div>
 
       <div class="k360-token-box" id="k360TokenBox">
-        <div style="font-size:12.5px; font-weight:800; color:#0f172a;">🔑 تسجيل رمز التوكن (Firebase Token) لقاعدة بيانات krater360</div>
+        <div style="font-size:12.5px; font-weight:800; color:#0f172a;">🔐 تسجيل الدخول عبر Firebase Auth (البريد وكلمة المرور) أو إدخال التوكن</div>
         <div class="k360-token-row">
-          <input type="password" id="adminTokenInput" placeholder="ألصق رمز التوكن هنا...">
+          <input type="email" id="firebaseAuthEmail" placeholder="البريد الإلكتروني في Firebase Auth">
+          <input type="password" id="firebaseAuthPass" placeholder="كلمة المرور">
+          <button type="button" class="k360-token-save-btn" onclick="signInWithFirebaseAuth()">دخول Firebase</button>
+        </div>
+        <div class="k360-token-row">
+          <input type="password" id="adminTokenInput" placeholder="أو ألصق رمز التوكن (ID Token) يدوياً...">
           <button type="button" class="k360-token-save-btn" onclick="saveAdminToken()">حفظ التوكن</button>
-          <button type="button" class="k360-token-clear-btn" onclick="clearAdminToken()">مسح التوكن</button>
+          <button type="button" class="k360-token-clear-btn" onclick="clearAdminToken()">مسح / خروج</button>
         </div>
         <div class="mail-status" id="tokenStatusMsg" style="color:#475569;">حالة التوكن: غير مسجّل</div>
       </div>
       <div class="k360-admin-grid">
-        <div id="editSelectWrapper" style="display:none;">
-          <label for="editPostSelect" style="display:block; font-size:12px; font-weight:700; margin-bottom:4px;">اختر الخبر المراد تعديله</label>
-          <select id="editPostSelect" onchange="onSelectPostToEdit()"></select>
-        </div>
-
-        <div>
-          <label for="editPostTitle" style="display:block; font-size:12px; font-weight:700; margin-bottom:4px;">عنوان الخبر</label>
-          <input type="text" id="editPostTitle" placeholder="عنوان الخبر">
-        </div>
-
-        <div>
-          <label for="editPostDate" style="display:block; font-size:12px; font-weight:700; margin-bottom:4px;">التاريخ</label>
-          <input type="text" id="editPostDate" placeholder="مثال: 2 ديسمبر 2026">
-        </div>
-
-        <div>
-          <label for="editPostPhoneImages" style="display:block; font-size:12px; font-weight:700; margin-bottom:4px;">إدراج عدة صور من الهاتف (يتم رفعها إلى Firebase)</label>
-          <input type="file" id="editPostPhoneImages" accept="image/*" multiple onchange="handlePhoneImagesSelect(event)">
-          <div class="k360-multi-preview" id="adminImagesPreview"></div>
-        </div>
-
-        <div>
-          <label for="editPostImg" style="display:block; font-size:12px; font-weight:700; margin-bottom:4px;">روابط صور إضافية (اختياري - رابط أو أكثر مفصول بسطر جديد)</label>
-          <textarea id="editPostImg" rows="2" style="min-height:60px;" placeholder="https://..." onchange="syncImageUrlsFromField()"></textarea>
-        </div>
-
-        <div>
-          <label for="editPostBody" style="display:block; font-size:12px; font-weight:700; margin-bottom:4px;">نص الخبر</label>
-          <textarea id="editPostBody" placeholder="اكتب تفاصيل الخبر هنا..."></textarea>
-        </div>
-
+        <select id="k360EditSelect" style="display:none;" onchange="loadSelectedPostForEdit()">
+          <option value="">-- اختر خبراً لتعديله --</option>
+        </select>
+        <input type="text" id="k360AdminTitle" placeholder="عنوان الخبر">
+        <textarea id="k360AdminBody" placeholder="نص الخبر أو المقال (يمكنك فصل الفقرات بسطر فارغ)"></textarea>
+        <input type="file" id="k360AdminImage" accept="image/*" multiple onchange="handleAdminImageFiles(event)">
+        <div class="k360-multi-preview" id="k360AdminImagePreview"></div>
         <div class="k360-admin-btns">
-          <button type="button" class="btn-publish-new" id="publishNewBtn" onclick="publishNewPost()">🚀 نشر الخبر الجديد</button>
-          <button type="button" class="btn-save-edit" id="saveEditBtn" style="display:none;" onclick="savePostEdit()">💾 حفظ التعديلات</button>
-          <button type="button" class="btn-cancel-edit" onclick="closeEditPanel()">إغلاق</button>
+          <button type="button" class="btn-publish-new" id="k360PublishNewBtn" onclick="publishNewPost()">🚀 نشر الخبر الجديد</button>
+          <button type="button" class="btn-save-edit" id="k360SaveEditBtn" style="display:none;" onclick="saveEditedPost()">💾 حفظ التعديل</button>
+          <button type="button" class="btn-cancel-edit" id="k360CancelEditBtn" style="display:none;" onclick="switchAdminMode('create')">إلغاء التعديل</button>
         </div>
-        <div class="mail-status" id="editPostStatus"></div>
+        <div class="mail-status" id="k360AdminStatus"></div>
       </div>
     </section>
   </header>
-  <div class="header-ads-bar">
+
+  <div class="header-ads-bar" aria-label="إعلانات أعلى الصفحة">
     <div class="header-grid">
-      <div class="header-ad-slot" id="headerAdRight">مساحة إعلانية يمين</div>
-      <div class="header-ad-slot" id="headerAdLeft">
-        <script>
-          atOptions = {
-            'key' : '02fe15a1f8dbe9c33512a3e3ea1678b3',
-            'format' : 'iframe',
-            'height' : 250,
-            'width' : 300,
-            'params' : {}
-          };
-        </script>
-        <script data-cfasync="false" src="https://bicea.org/22/02fe15a1f8dbe9c33512a3e3ea1678b3"></script>
-      </div>
+      <div class="header-ad-slot" id="headerAdSlot1">مساحة إعلانية 1</div>
+      <div class="header-ad-slot" id="headerAdSlot2">مساحة إعلانية 2</div>
     </div>
   </div>
 
-  <main class="container">
-    <section id="newsFeed">
-      <p style="text-align:center; color:#475569;">جاري تحميل الأخبار...</p>
-    </section>
-
-    <section class="native-ad-box" aria-label="إعلان">
-      <script async fetchpriority="high" data-cfasync="false" src="https://bicea.org/21/d03f6df9b7d142995b4ef67f049f203d"></script>
-      <div id="container-d03f6df9b7d142995b4ef67f049f203d"></div>
-    </section>
-
-    <section class="site-mail-box" id="k360ContactSection">
-      <h3>تواصل معنا أو أرسل تعليقاً</h3>
-      <p class="mail-desc">أرسل رسالتك أو ملاحظتك مباشرة إلى إدارة موقع krater360.</p>
-      <form class="site-mail-form" id="k360ContactForm" onsubmit="submitValidatedMessage(event)">
-        <div>
-          <label for="senderName" style="display:block; font-size:12px; font-weight:700; margin-bottom:4px;">الاسم الكامل</label>
-          <input type="text" id="senderName" required minlength="3" placeholder="اكتب اسمك هنا">
-        </div>
-        <div>
-          <label for="senderEmail" style="display:block; font-size:12px; font-weight:700; margin-bottom:4px;">بريد Gmail المعروف</label>
-          <input type="email" id="senderEmail" required placeholder="example@gmail.com">
-        </div>
-        <div>
-          <label for="senderSubject" style="display:block; font-size:12px; font-weight:700; margin-bottom:4px;">الموضوع</label>
-          <input type="text" id="senderSubject" placeholder="مثال: تعليق أو استفسار">
-        </div>
-        <div>
-          <label for="senderMessage" style="display:block; font-size:12px; font-weight:700; margin-bottom:4px;">نص الرسالة أو التعليق</label>
-          <textarea id="senderMessage" rows="3" required minlength="5" placeholder="اكتب رسالتك هنا..."></textarea>
-        </div>
-        <button type="submit" class="btn-mail-send" id="sendMsgBtn">إرسال</button>
-        <div class="mail-status" id="contactStatusMsg"></div>
-      </form>
-    </section>
+  <main class="container content" id="newsFeed">
+    <p style="text-align:center; color:#475569; font-weight:700;">جاري تحميل الأخبار من قاعدة البيانات...</p>
   </main>
 
+  <section class="k360-wrap" aria-label="إعلان داخلي">
+    <div class="native-ad-box" id="nativeAdBox">
+      <script async="async" data-cfasync="false" src="https://pl28939652.effectivegatecpm.com/d73f337692b150f204e2390b109c726d/invoke.js"></script>
+      <div id="container-d73f337692b150f204e2390b109c726d"></div>
+    </div>
+  </section>
+
+  <section class="k360-wrap" id="k360ContactSection" aria-label="تواصل معنا">
+    <div class="site-mail-box">
+      <h3>📩 تواصل مع إدارة krater360</h3>
+      <p class="mail-desc">أرسل رسالتك أو ملاحظتك أو بلاغاً صحفياً مباشرة إلى إدارة الموقع.</p>
+      <form class="site-mail-form" onsubmit="sendSiteMessage(event)">
+        <input type="text" id="senderName" placeholder="الاسم الكامل" required>
+        <input type="email" id="senderEmail" placeholder="البريد الإلكتروني (اختياري)">
+        <textarea id="senderMessage" placeholder="اكتب رسالتك هنا..." required></textarea>
+        <button type="submit" class="btn-mail-send" id="btnMailSend">إرسال الرسالة</button>
+        <div class="mail-status" id="mailStatus"></div>
+      </form>
+    </div>
+  </section>
+
   <footer>
-    <span>جميع الحقوق محفوظة © krater360</span>
+    <span>جميع الحقوق محفوظة &copy; krater360</span>
     <button type="button" class="admin-trigger" onclick="toggleAdminPrompt()">إدارة</button>
   </footer>
-<script>
-const DB_URL = "https://krater360-2019f-default-rtdb.firebaseio.com";
-const CACHE_POSTS_KEY = "k360_cached_posts_v3";
-const CACHE_VIEWS_KEY = "k360_cached_views_v3";
-const CACHE_ADS_KEY = "k360_cached_ads_v3";
-const SESSION_TOKEN_KEY = "k360_admin_auth_token";
-const NEWS_BATCH_SIZE = 15;
-let currentPostsMap = {};
-let latestPostsData = null;
-let latestViewsData = null;
-let visibleNewsLimit = NEWS_BATCH_SIZE;
-let adminPanelMode = "create";
-let uploadedPhoneImages = [];
-let manualUrlImages = [];
 
-function getStoredAdminToken() {
-  try {
-    return String(sessionStorage.getItem(SESSION_TOKEN_KEY) || "").trim();
-  } catch (_) {
-    return "";
-  }
-}
+  <script>
+    const K360_DB_URL = "https://krater360-2019f-default-rtdb.firebaseio.com";
+    const K360_ADMIN_CODE = "198192837465";
+    const K360_STORAGE_KEY = "k360_admin_auth_v1";
+    const K360_TOKEN_KEY = "k360_firebase_id_token_v1";
 
-function setStoredAdminToken(tok) {
-  try {
-    const clean = String(tok || "").trim();
-    if (clean) sessionStorage.setItem(SESSION_TOKEN_KEY, clean);
-    else sessionStorage.removeItem(SESSION_TOKEN_KEY);
-  } catch (_) {}
-  updateTokenStatusUI();
-}
-
-function buildDbUrl(path) {
-  const token = getStoredAdminToken();
-  const base = `${DB_URL}${path}`;
-  if (!token) return base;
-  return base + (base.includes("?") ? "&" : "?") + "auth=" + encodeURIComponent(token);
-}
-
-function updateTokenStatusUI() {
-  const token = getStoredAdminToken();
-  const statusEl = document.getElementById("tokenStatusMsg");
-  const btnEl = document.getElementById("tokenIconBtn");
-  const inpEl = document.getElementById("adminTokenInput");
-
-  if (btnEl) {
-    btnEl.classList.toggle("active-token", !!token);
-    btnEl.textContent = token ? "🔑 التوكن مفعّل" : "🔑 تسجيل التوكن";
-  }
-  if (statusEl) {
-    if (token) {
-      statusEl.style.color = "#15803d";
-      statusEl.textContent = "حالة التوكن: مسجّل ومفعّل للجلسة الحالية.";
-    } else {
-      statusEl.style.color = "#475569";
-      statusEl.textContent = "حالة التوكن: غير مسجّل";
-    }
-  }
-  if (inpEl && !inpEl.value && token) {
-    inpEl.value = token;
-  }
-}
-
-function toggleTokenBox() {
-  const boxEl = document.getElementById("k360TokenBox");
-  if (!boxEl) return;
-  boxEl.classList.toggle("open");
-  updateTokenStatusUI();
-}
-
-function saveAdminToken() {
-  const inpEl = document.getElementById("adminTokenInput");
-  const statusEl = document.getElementById("tokenStatusMsg");
-  const val = inpEl ? String(inpEl.value || "").trim() : "";
-  if (!val) {
-    if (statusEl) {
-      statusEl.style.color = "#c62828";
-      statusEl.textContent = "يرجى إدخال رمز التوكن أولاً.";
-    }
-    return;
-  }
-  setStoredAdminToken(val);
-  if (statusEl) {
-    statusEl.style.color = "#15803d";
-    statusEl.textContent = "تم حفظ التوكن بنجاح وسيُستخدم في طلبات Firebase.";
-  }
-  loadLiveFeed(false);
-}
-
-function clearAdminToken() {
-  const inpEl = document.getElementById("adminTokenInput");
-  const statusEl = document.getElementById("tokenStatusMsg");
-  if (inpEl) inpEl.value = "";
-  setStoredAdminToken("");
-  if (statusEl) {
-    statusEl.style.color = "#b91c1c";
-    statusEl.textContent = "تم مسح التوكن.";
-  }
-}
-
-function escapeText(str) {
-  return String(str || "")
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
-}
-
-function fetchWithTimeout(url, ms = 8000) {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), ms);
-  return fetch(url, { signal: controller.signal })
-    .then(r => {
-      if (!r.ok) throw new Error("HTTP " + r.status);
-      return r.json();
-    })
-    .finally(() => clearTimeout(timer));
-}
-
-function enableCopyAndImageProtection() {
-  document.addEventListener("contextmenu", e => {
-    if (!e.target.closest("input, textarea, select")) e.preventDefault();
-  });
-  document.addEventListener("copy", e => {
-    if (!e.target.closest("input, textarea, select")) e.preventDefault();
-  });
-  document.addEventListener("cut", e => {
-    if (!e.target.closest("input, textarea, select")) e.preventDefault();
-  });
-  document.addEventListener("selectstart", e => {
-    if (!e.target.closest("input, textarea, select")) e.preventDefault();
-  });
-  document.addEventListener("dragstart", e => {
-    if (e.target.tagName === "IMG") e.preventDefault();
-  });
-  document.addEventListener("keydown", e => {
-    const insideField = !!e.target.closest("input, textarea, select");
-    if (!insideField && (e.ctrlKey || e.metaKey) && ["c", "u", "s", "a"].includes(String(e.key || "").toLowerCase())) {
-      e.preventDefault();
-    }
-  });
-}
-
-function toggleReadMore(cardId, btn) {
-  const card = document.getElementById(cardId);
-  if (!card) return;
-  const body = card.querySelector(".news-body");
-  if (!body) return;
-  const isOpen = body.classList.toggle("open");
-  if (btn) btn.textContent = isOpen ? "إخفاء التفاصيل" : "قراءة المزيد";
-}
-
-function copyNewsLink(postId) {
-  const link = `https://krater360.github.io/?post=${encodeURIComponent(postId)}`;
-  if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(link).then(() => alert("تم نسخ رابط الخبر:\n" + link));
-  } else {
-    prompt("انسخ الرابط يدوياً:", link);
-  }
-}
-
-function deletePost(postId) {
-  if (!confirm("هل تريد حذف هذا المنشور من Firebase؟")) return;
-  fetch(buildDbUrl(`/posts/${encodeURIComponent(postId)}.json`), { method: "DELETE" })
-    .then(r => {
-      if (!r.ok) throw new Error("HTTP " + r.status);
-      return loadLiveFeed(false);
-    })
-    .catch(() => alert("تعذر حذف المنشور (تحقق من تسجيل التوكن أو الصلاحيات)"));
-}
-
-function isValidAdminCode(raw) {
-  const s = String(raw || "").trim();
-  if (s.length !== 12 || !/^\d+$/.test(s)) return false;
-  const d = s.split("").map(Number);
-  const sumAll = d.reduce((a, b) => a + b, 0);
-  const evenSum = d[0] + d[2] + d[4] + d[6] + d[8] + d[10];
-  const oddSum = d[1] + d[3] + d[5] + d[7] + d[9] + d[11];
-  const firstFour = Number(s.slice(0, 4));
-  const lastFour = Number(s.slice(8, 12));
-  return (
-    sumAll === 49 &&
-    evenSum === 29 &&
-    oddSum === 20 &&
-    firstFour + lastFour === 10392 &&
-    s.charAt(2) === "7" &&
-    s.charAt(7) === "9"
-  );
-}
-
-function syncAdminBarUI() {
-  const badge = document.getElementById("k360AdminStatusBadge");
-  const topBtn = document.getElementById("k360TopAdminBtn");
-  const panel = document.getElementById("k360EditPanel");
-  const isLoggedIn = document.body.classList.contains("admin-mode");
-  const isPanelOpen = !!(panel && panel.classList.contains("open"));
-
-  if (badge) {
-    badge.textContent = isLoggedIn ? "⚙️ إدارة الموقع (مفعّلة)" : "⚙️ إدارة الموقع";
-  }
-  if (topBtn) {
-    if (!isLoggedIn) topBtn.textContent = "دخول الإدارة / نشر وتعديل خبر";
-    else topBtn.textContent = isPanelOpen ? "إخفاء لوحة الإدارة" : "إظهار لوحة الإدارة";
-  }
-  updateTokenStatusUI();
-}
-
-function getCombinedImagesList() {
-  return [...uploadedPhoneImages, ...manualUrlImages].filter(Boolean);
-}
-
-function renderAdminImagesPreview() {
-  const previewEl = document.getElementById("adminImagesPreview");
-  if (!previewEl) return;
-
-  const thumbs = [];
-  uploadedPhoneImages.forEach((src, idx) => {
-    thumbs.push(`
-      <div class="k360-thumb-item" title="صورة من الهاتف">
-        <img src="${escapeText(src)}" alt="">
-        <button type="button" class="k360-thumb-remove" onclick="removePhoneImage(${idx})">×</button>
-      </div>
-    `);
-  });
-  manualUrlImages.forEach((src, idx) => {
-    thumbs.push(`
-      <div class="k360-thumb-item" title="رابط صورة">
-        <img src="${escapeText(src)}" alt="">
-        <button type="button" class="k360-thumb-remove" onclick="removeManualUrlImage(${idx})">×</button>
-      </div>
-    `);
-  });
-
-  previewEl.innerHTML = thumbs.join("");
-}
-
-function removePhoneImage(index) {
-  uploadedPhoneImages.splice(index, 1);
-  renderAdminImagesPreview();
-}
-
-function removeManualUrlImage(index) {
-  manualUrlImages.splice(index, 1);
-  const imgEl = document.getElementById("editPostImg");
-  if (imgEl) imgEl.value = manualUrlImages.join("\n");
-  renderAdminImagesPreview();
-}
-
-function syncImageUrlsFromField() {
-  const imgEl = document.getElementById("editPostImg");
-  if (!imgEl) return;
-  manualUrlImages = String(imgEl.value || "")
-    .split(/\n+/)
-    .map(u => u.trim())
-    .filter(Boolean);
-  renderAdminImagesPreview();
-}
-
-function compressImageFileToDataUrl(file, maxWidth = 900, quality = 0.72) {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => {
-      const img = new Image();
-      img.onload = () => {
-        let w = img.width;
-        let h = img.height;
-        if (w > maxWidth) {
-          h = Math.round((h * maxWidth) / w);
-          w = maxWidth;
-        }
-        const canvas = document.createElement("canvas");
-        canvas.width = w;
-        canvas.height = h;
-        const ctx = canvas.getContext("2d");
-        ctx.drawImage(img, 0, 0, w, h);
-        resolve(canvas.toDataURL("image/jpeg", quality));
-      };
-      img.onerror = reject;
-      img.src = reader.result;
+    const K360_FIREBASE_CONFIG = {
+      apiKey: "ضع_مفتاح_Web_API_Key_الخاص_بمشروعك_هنا",
+      authDomain: "krater360-2019f.firebaseapp.com",
+      databaseURL: K360_DB_URL,
+      projectId: "krater360-2019f"
     };
-    reader.onerror = reject;
-    reader.readAsDataURL(file);
-  });
-}
 
-function handlePhoneImagesSelect(event) {
-  const files = Array.from((event && event.target && event.target.files) || []);
-  const statusEl = document.getElementById("editPostStatus");
-  if (!files.length) return;
-
-  if (statusEl) {
-    statusEl.style.color = "#0f4e9a";
-    statusEl.textContent = `جاري تجهيز ${files.length} صورة من الهاتف...`;
-  }
-
-  Promise.all(files.map(f => compressImageFileToDataUrl(f)))
-    .then(dataUrls => {
-      uploadedPhoneImages = [...uploadedPhoneImages, ...dataUrls];
-      renderAdminImagesPreview();
-      if (event.target) event.target.value = "";
-      if (statusEl) {
-        statusEl.style.color = "#2e7d32";
-        statusEl.textContent = `تم تجهيز ${dataUrls.length} صورة بنجاح وجاهزة للرفع إلى Firebase.`;
-      }
-    })
-    .catch(() => {
-      if (statusEl) {
-        statusEl.style.color = "#c62828";
-        statusEl.textContent = "تعذر قراءة بعض الصور المختارة من الهاتف.";
-      }
-    });
-}
-
-function clearCreateFormFields() {
-  const titleEl = document.getElementById("editPostTitle");
-  const dateEl = document.getElementById("editPostDate");
-  const imgEl = document.getElementById("editPostImg");
-  const bodyEl = document.getElementById("editPostBody");
-  const statusEl = document.getElementById("editPostStatus");
-
-  const now = new Date();
-  const formattedDate = now.toLocaleDateString("ar-EG", {
-    day: "numeric",
-    month: "long",
-    year: "numeric"
-  });
-
-  if (titleEl) titleEl.value = "";
-  if (dateEl) dateEl.value = formattedDate;
-  if (imgEl) imgEl.value = "";
-  if (bodyEl) bodyEl.value = "";
-  if (statusEl) statusEl.textContent = "";
-
-  uploadedPhoneImages = [];
-  manualUrlImages = [];
-  renderAdminImagesPreview();
-}
-
-function switchAdminMode(mode) {
-  adminPanelMode = mode === "edit" ? "edit" : "create";
-  const titleHeading = document.getElementById("k360AdminModeTitle");
-  const tabCreateBtn = document.getElementById("tabCreateBtn");
-  const tabEditBtn = document.getElementById("tabEditBtn");
-  const editSelectWrapper = document.getElementById("editSelectWrapper");
-  const publishNewBtn = document.getElementById("publishNewBtn");
-  const saveEditBtn = document.getElementById("saveEditBtn");
-  const statusEl = document.getElementById("editPostStatus");
-
-  if (statusEl) statusEl.textContent = "";
-
-  if (adminPanelMode === "create") {
-    if (titleHeading) titleHeading.textContent = "📰 إنشاء خبر جديد (لوحة الأدمن)";
-    if (tabCreateBtn) tabCreateBtn.classList.add("active");
-    if (tabEditBtn) tabEditBtn.classList.remove("active");
-    if (editSelectWrapper) editSelectWrapper.style.display = "none";
-    if (publishNewBtn) publishNewBtn.style.display = "inline-block";
-    if (saveEditBtn) saveEditBtn.style.display = "none";
-    clearCreateFormFields();
-  } else {
-    if (titleHeading) titleHeading.textContent = "✏️ تعديل خبر (لوحة الأدمن)";
-    if (tabCreateBtn) tabCreateBtn.classList.remove("active");
-    if (tabEditBtn) tabEditBtn.classList.add("active");
-    if (editSelectWrapper) editSelectWrapper.style.display = "block";
-    if (publishNewBtn) publishNewBtn.style.display = "none";
-    if (saveEditBtn) saveEditBtn.style.display = "inline-block";
-    onSelectPostToEdit();
-  }
-}
-
-function populateEditSelect(list) {
-  const selectEl = document.getElementById("editPostSelect");
-  if (!selectEl) return;
-  if (!list || !list.length) {
-    selectEl.innerHTML = `<option value="">لا توجد أخبار للتعديل</option>`;
-    return;
-  }
-  const previousValue = selectEl.value;
-  selectEl.innerHTML = list.map(p =>
-    `<option value="${escapeText(p.id)}">${escapeText(p.title || "بدون عنوان")} (${escapeText(p.id)})</option>`
-  ).join("");
-  if (previousValue && currentPostsMap[previousValue]) {
-    selectEl.value = previousValue;
-  }
-  if (adminPanelMode === "edit") {
-    onSelectPostToEdit();
-  }
-}
-
-function onSelectPostToEdit() {
-  if (adminPanelMode !== "edit") return;
-  const selectEl = document.getElementById("editPostSelect");
-  const titleEl = document.getElementById("editPostTitle");
-  const dateEl = document.getElementById("editPostDate");
-  const imgEl = document.getElementById("editPostImg");
-  const bodyEl = document.getElementById("editPostBody");
-  const statusEl = document.getElementById("editPostStatus");
-  if (!selectEl || !titleEl || !dateEl || !imgEl || !bodyEl) return;
-
-  const postId = selectEl.value;
-  const post = currentPostsMap[postId];
-  if (!post) {
-    titleEl.value = "";
-    dateEl.value = "";
-    imgEl.value = "";
-    bodyEl.value = "";
-    uploadedPhoneImages = [];
-    manualUrlImages = [];
-    renderAdminImagesPreview();
-    return;
-  }
-
-  titleEl.value = post.title || "";
-  dateEl.value = post.date || "";
-
-  const allImgs = Array.isArray(post.images) && post.images.length
-    ? post.images
-    : (post.img ? [post.img] : []);
-
-  uploadedPhoneImages = allImgs.filter(src => String(src || "").startsWith("data:image/"));
-  manualUrlImages = allImgs.filter(src => !String(src || "").startsWith("data:image/"));
-  imgEl.value = manualUrlImages.join("\n");
-  renderAdminImagesPreview();
-
-  bodyEl.value = Array.isArray(post.paragraphs)
-    ? post.paragraphs.join("\n\n")
-    : (post.body || "");
-  if (statusEl) statusEl.textContent = "";
-}
-
-function openEditPost(postId) {
-  const panelEl = document.getElementById("k360EditPanel");
-  if (!document.body.classList.contains("admin-mode")) {
-    toggleAdminPrompt();
-    if (!document.body.classList.contains("admin-mode")) return;
-  }
-  switchAdminMode("edit");
-  if (panelEl) panelEl.classList.add("open");
-  syncAdminBarUI();
-
-  const selectEl = document.getElementById("editPostSelect");
-  if (selectEl && postId && currentPostsMap[postId]) {
-    selectEl.value = postId;
-    onSelectPostToEdit();
-  }
-  if (panelEl) {
-    panelEl.scrollIntoView({ behavior: "smooth", block: "start" });
-  }
-}
-
-function closeEditPanel() {
-  const panelEl = document.getElementById("k360EditPanel");
-  const statusEl = document.getElementById("editPostStatus");
-  if (statusEl) statusEl.textContent = "";
-  if (panelEl) panelEl.classList.remove("open");
-  syncAdminBarUI();
-}
-
-function publishNewPost() {
-  const titleEl = document.getElementById("editPostTitle");
-  const dateEl = document.getElementById("editPostDate");
-  const bodyEl = document.getElementById("editPostBody");
-  const statusEl = document.getElementById("editPostStatus");
-  const btnEl = document.getElementById("publishNewBtn");
-  if (!titleEl || !bodyEl || !statusEl) return;
-
-  syncImageUrlsFromField();
-  const images = getCombinedImagesList();
-  const title = (titleEl.value || "").trim();
-  const date = (dateEl ? dateEl.value : "").trim();
-  const rawBody = (bodyEl.value || "").trim();
-
-  if (!title || !rawBody) {
-    statusEl.style.color = "#c62828";
-    statusEl.textContent = "يرجى إدخال عنوان الخبر ونصه قبل النشر.";
-    return;
-  }
-
-  const nowTs = Date.now();
-  const postId = "post_" + nowTs + "_" + Math.random().toString(36).slice(2, 6);
-  const paragraphs = rawBody.split(/\n+/).map(p => p.trim()).filter(Boolean);
-  const primaryImg = images.length ? images[0] : "";
-
-  const newPayload = {
-    id: postId,
-    title,
-    date,
-    img: primaryImg,
-    images,
-    body: rawBody,
-    paragraphs,
-    createdAt: nowTs,
-    publishedAt: new Date().toISOString()
-  };
-
-  if (btnEl) btnEl.disabled = true;
-  statusEl.style.color = "#0f4e9a";
-  statusEl.textContent = "جاري رفع الخبر والصور إلى Firebase...";
-
-  fetch(buildDbUrl(`/posts/${encodeURIComponent(postId)}.json`), {
-    method: "PUT",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(newPayload)
-  })
-    .then(r => {
-      if (!r.ok) throw new Error("HTTP " + r.status);
-      clearCreateFormFields();
-      statusEl.style.color = "#2e7d32";
-      statusEl.textContent = "تم نشر الخبر ورفع الصور إلى Firebase بنجاح.";
-      loadLiveFeed(false);
-    })
-    .catch(() => {
-      statusEl.style.color = "#c62828";
-      statusEl.textContent = "تعذر نشر الخبر حالياً، تأكد من الاتصال أو التوكن أو حجم الصور.";
-    })
-    .finally(() => {
-      if (btnEl) btnEl.disabled = false;
-    });
-}
-
-function savePostEdit() {
-  const selectEl = document.getElementById("editPostSelect");
-  const titleEl = document.getElementById("editPostTitle");
-  const dateEl = document.getElementById("editPostDate");
-  const bodyEl = document.getElementById("editPostBody");
-  const statusEl = document.getElementById("editPostStatus");
-  if (!selectEl || !titleEl || !bodyEl || !statusEl) return;
-
-  syncImageUrlsFromField();
-  const images = getCombinedImagesList();
-  const postId = selectEl.value;
-  const existing = currentPostsMap[postId];
-  if (!postId || !existing) {
-    statusEl.style.color = "#c62828";
-    statusEl.textContent = "يرجى اختيار خبر صحيح أولاً.";
-    return;
-  }
-
-  const title = (titleEl.value || "").trim();
-  const date = (dateEl ? dateEl.value : "").trim();
-  const rawBody = (bodyEl.value || "").trim();
-  if (!title || !rawBody) {
-    statusEl.style.color = "#c62828";
-    statusEl.textContent = "العنوان ونص الخبر مطلوبان.";
-    return;
-  }
-
-  const paragraphs = rawBody.split(/\n+/).map(p => p.trim()).filter(Boolean);
-  const primaryImg = images.length ? images[0] : "";
-  const updatedPayload = {
-    ...existing,
-    id: postId,
-    title,
-    date,
-    img: primaryImg,
-    images,
-    body: rawBody,
-    paragraphs,
-    updatedAt: new Date().toISOString()
-  };
-
-  statusEl.style.color = "#0f4e9a";
-  statusEl.textContent = "جاري حفظ التعديلات...";
-
-  fetch(buildDbUrl(`/posts/${encodeURIComponent(postId)}.json`), {
-    method: "PUT",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(updatedPayload)
-  })
-    .then(r => {
-      if (!r.ok) throw new Error("HTTP " + r.status);
-      statusEl.style.color = "#2e7d32";
-      statusEl.textContent = "تم حفظ تعديلات الخبر بنجاح.";
-      loadLiveFeed(false);
-    })
-    .catch(() => {
-      statusEl.style.color = "#c62828";
-      statusEl.textContent = "تعذر حفظ التعديلات حالياً (تحقق من التوكن).";
-    });
-}
-
-function toggleAdminPrompt() {
-  const panelEl = document.getElementById("k360EditPanel");
-  if (document.body.classList.contains("admin-mode")) {
-    if (panelEl) panelEl.classList.toggle("open");
-    syncAdminBarUI();
-    return;
-  }
-  const code = prompt("أدخل رمز الإدارة:");
-  if (code === null) return;
-  if (isValidAdminCode(code)) {
-    document.body.classList.add("admin-mode");
-    const list = Object.values(currentPostsMap).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-    populateEditSelect(list);
-    switchAdminMode("create");
-    if (panelEl) {
-      panelEl.classList.add("open");
-      panelEl.scrollIntoView({ behavior: "smooth", block: "start" });
-    }
-    syncAdminBarUI();
-  } else {
-    alert("الرمز غير صحيح");
-  }
-}
-
-function loadMoreNews() {
-  visibleNewsLimit += NEWS_BATCH_SIZE;
-  renderNews(latestPostsData, latestViewsData, false);
-}
-
-function recordPostView(postId) {
-  if (!postId) return;
-  const viewedKey = "k360_viewed_" + postId;
-  if (sessionStorage.getItem(viewedKey)) return;
-  sessionStorage.setItem(viewedKey, "1");
-
-  fetchWithTimeout(buildDbUrl(`/views/${encodeURIComponent(postId)}.json`))
-    .then(current => {
-      const nextVal = (Number(current) || 0) + 1;
-      return fetch(buildDbUrl(`/views/${encodeURIComponent(postId)}.json`), {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(nextVal)
-      });
-    })
-    .catch(() => {});
-}
-
-function renderTicker(list) {
-  const tickerEl = document.getElementById("newsTickerMove");
-  if (!tickerEl) return;
-  if (!list || !list.length) {
-    tickerEl.textContent = "أهلاً بكم في منصة krater360 الإخبارية";
-    return;
-  }
-  tickerEl.innerHTML = list.slice(0, 12).map(p => {
-    const id = encodeURIComponent(p.id || "");
-    const title = escapeText(p.title || "خبر");
-    return `<a href="?post=${id}">• ${title}</a>`;
-  }).join("");
-}
-
-function renderAds(adsData) {
-  const rightEl = document.getElementById("headerAdRight");
-  const leftEl = document.getElementById("headerAdLeft");
-  if (!adsData || typeof adsData !== "object") return;
-
-  const applySlot = (el, slotData, fallbackLabel) => {
-    if (!el) return;
-    if (!slotData || (!slotData.text && !slotData.img)) {
-      el.innerHTML = fallbackLabel;
-      return;
-    }
-    const imgHtml = slotData.img ? `<img src="${escapeText(slotData.img)}" alt="" loading="lazy">` : "";
-    const textHtml = slotData.text ? `<span>${escapeText(slotData.text)}</span>` : "";
-    const content = imgHtml + textHtml;
-    el.innerHTML = slotData.url
-      ? `<a href="${escapeText(slotData.url)}" target="_blank" rel="noopener noreferrer">${content}</a>`
-      : content;
-  };
-
-  applySlot(rightEl, adsData.right, "مساحة إعلانية يمين");
-  if (adsData.left && (adsData.left.text || adsData.left.img)) {
-    applySlot(leftEl, adsData.left, "مساحة إعلانية يسار");
-  }
-}
-
-function renderNews(postsData, viewsData, shouldScrollToTarget = true) {
-  const feedEl = document.getElementById("newsFeed");
-  if (!feedEl) return;
-
-  latestPostsData = postsData;
-  latestViewsData = viewsData;
-
-  if (!postsData || typeof postsData !== "object") {
-    currentPostsMap = {};
-    populateEditSelect([]);
-    renderTicker([]);
-    feedEl.innerHTML = "<p style='text-align:center; color:#475569;'>لا توجد أخبار محفوظة في Firebase حالياً.</p>";
-    return;
-  }
-
-  const viewsMap = (viewsData && typeof viewsData === "object") ? viewsData : {};
-  const params = new URLSearchParams(window.location.search);
-  const targetPostId = params.get("post");
-
-  let list = Object.entries(postsData)
-    .map(([key, val]) => ({ ...(val || {}), id: (val && val.id) || key }))
-    .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-
-  currentPostsMap = {};
-  list.forEach(item => { currentPostsMap[item.id] = item; });
-  populateEditSelect(list);
-  renderTicker(list);
-
-  let displayList = list;
-  let hasMorePosts = false;
-  if (targetPostId && postsData[targetPostId]) {
-    displayList = [{ ...(postsData[targetPostId] || {}), id: targetPostId }];
-    recordPostView(targetPostId);
-  } else {
-    hasMorePosts = list.length > visibleNewsLimit;
-    displayList = list.slice(0, visibleNewsLimit);
-  }
-
-  let htmlParts = [];
-  displayList.forEach((post, index) => {
-    const id = post.id || "";
-    const title = escapeText(post.title || "بدون عنوان");
-    const date = escapeText(post.date || "");
-    const views = Number(viewsMap[id]) || 0;
-    const isLeadOpen = (index === 0) || !!targetPostId;
-
-    const postImages = Array.isArray(post.images) && post.images.length
-      ? post.images
-      : ((post.img && String(post.img).trim()) ? [String(post.img).trim()] : []);
-
-    const imgHtml = postImages.length
-      ? `<div class="k360-news-media">${postImages.map(src => `<img src="${escapeText(src)}" alt="${title}" loading="lazy">`).join("")}</div>`
-      : "";
-
-    const paragraphs = Array.isArray(post.paragraphs)
-      ? post.paragraphs
-      : String(post.body || "").split(/\n+/).map(p => p.trim()).filter(Boolean);
-    const bodyHtml = paragraphs.map(p => `<p>${escapeText(p)}</p>`).join("");
-
-    htmlParts.push(`
-      <article class="news-card" id="${escapeText(id)}">
-        <div class="k360-news-topbar">
-          <span class="k360-news-badge">${index === 0 && !targetPostId ? "الخبر الأبرز" : "krater360 • تغطية إخبارية"}</span>
-          <span class="k360-card-en-brand">krater360</span>
-          <span class="news-date">${date}</span>
-        </div>
-        ${imgHtml}
-        <div class="k360-news-main">
-          <h2 id="title-${escapeText(id)}">${title}</h2>
-          <div class="news-body ${isLeadOpen ? "open" : ""}">${bodyHtml}</div>
-          <div class="news-actions">
-            <button type="button" class="btn-read-more" onclick="toggleReadMore('${escapeText(id)}', this)">${isLeadOpen ? "إخفاء التفاصيل" : "قراءة المزيد"}</button>
-            <button type="button" class="btn-copy-link" onclick="copyNewsLink('${escapeText(id)}')">نسخ رابط الخبر</button>
-            <button type="button" class="btn-edit-post" onclick="openEditPost('${escapeText(id)}')">تعديل الخبر</button>
-            <button type="button" class="btn-delete-post" onclick="deletePost('${escapeText(id)}')">حذف المنشور</button>
-          </div>
-          <div class="k360-news-footer">
-            <span class="k360-news-source">krater360</span>
-            <span class="k360-post-views">المشاهدات: <strong>${views}</strong></span>
-          </div>
-        </div>
-      </article>
-    `);
-
-    const isEndOfBatch = ((index + 1) % NEWS_BATCH_SIZE === 0);
-    const hasRemainingAfterBatch = (index + 1 < displayList.length) || hasMorePosts;
-    if (!targetPostId && isEndOfBatch && hasRemainingAfterBatch) {
-      htmlParts.push(`
-        <div class="k360-more-divider">
-          <span class="k360-more-label">المزيد من الأخبار</span>
-          ${hasMorePosts ? `<button type="button" class="btn-more-news" onclick="loadMoreNews()">عرض المزيد من الأخبار</button>` : ""}
-        </div>
-      `);
-    }
-  });
-
-  if (!targetPostId && hasMorePosts && (displayList.length % NEWS_BATCH_SIZE !== 0)) {
-    htmlParts.push(`
-      <div class="k360-more-divider">
-        <span class="k360-more-label">المزيد من الأخبار</span>
-        <button type="button" class="btn-more-news" onclick="loadMoreNews()">عرض المزيد من الأخبار</button>
-      </div>
-    `);
-  }
-
-  feedEl.innerHTML = htmlParts.join("");
-
-  if (shouldScrollToTarget && targetPostId && postsData[targetPostId]) {
-    requestAnimationFrame(() => {
-      const targetTitle = document.getElementById("title-" + targetPostId);
-      const targetCard = document.getElementById(targetPostId);
-      const focusEl = targetTitle || (targetCard && targetCard.querySelector("h2"));
-      if (focusEl) {
-        focusEl.scrollIntoView({ behavior: "smooth", block: "start" });
-      }
-    });
-  }
-}
-
-function loadLiveFeed(showToast = false) {
-  let cachedPosts = null, cachedViews = null, cachedAds = null;
-  try {
-    cachedPosts = JSON.parse(localStorage.getItem(CACHE_POSTS_KEY) || "null");
-    cachedViews = JSON.parse(localStorage.getItem(CACHE_VIEWS_KEY) || "null");
-    cachedAds = JSON.parse(localStorage.getItem(CACHE_ADS_KEY) || "null");
-  } catch (_) {}
-
-  if (cachedAds) renderAds(cachedAds);
-  if (cachedPosts) renderNews(cachedPosts, cachedViews, true);
-
-  Promise.all([
-    fetchWithTimeout(buildDbUrl("/posts.json")).catch(() => cachedPosts),
-    fetchWithTimeout(buildDbUrl("/views.json")).catch(() => cachedViews),
-    fetchWithTimeout(buildDbUrl("/settings/headerAds.json")).catch(() => cachedAds)
-  ]).then(([postsData, viewsData, adsData]) => {
     try {
-      if (postsData) localStorage.setItem(CACHE_POSTS_KEY, JSON.stringify(postsData));
-      if (viewsData) localStorage.setItem(CACHE_VIEWS_KEY, JSON.stringify(viewsData));
-      if (adsData) localStorage.setItem(CACHE_ADS_KEY, JSON.stringify(adsData));
-    } catch (_) {}
-
-    renderAds(adsData);
-    renderNews(postsData, viewsData, true);
-
-    const feedEl = document.getElementById("newsFeed");
-    if (feedEl && !postsData && !cachedPosts) {
-      feedEl.innerHTML = "<p style='text-align:center; color:#475569;'>تعذر جلب الأخبار من Firebase حالياً، اضغط تحديث الأخبار أو تحقق من الاتصال أو التوكن.</p>";
+      if (!firebase.apps.length) {
+        firebase.initializeApp(K360_FIREBASE_CONFIG);
+      }
+    } catch (e) {
+      console.warn("Firebase init notice:", e);
     }
-    if (showToast) alert("تم تحديث الأخبار");
-  });
-}
 
-function validateKnownGmail(rawEmail) {
-  const email = String(rawEmail || "").trim().toLowerCase();
-  if (!email.endsWith("@gmail.com")) return { ok: false, reason: "يُسمح فقط ببريد @gmail.com." };
-  const parts = email.split("@");
-  if (parts.length !== 2) return { ok: false, reason: "صيغة البريد غير صحيحة." };
-  const localPart = parts[0];
-  if (!/^[a-z0-9._-]+$/.test(localPart)) return { ok: false, reason: "البريد يحتوي على رموز غير مسموحة." };
-  if (localPart.startsWith(".") || localPart.endsWith(".") || localPart.includes("..")) return { ok: false, reason: "تنسيق النقاط غير صحيح." };
-  if (localPart.length < 4) return { ok: false, reason: "البريد قصير جداً." };
-  if (/^\d+$/.test(localPart)) return { ok: false, reason: "لا يُقبل بريد أرقام فقط." };
-  if (/(.)\1{3,}/.test(localPart)) return { ok: false, reason: "البريد يبدو عشوائياً." };
-  const blocked = ["test", "fake", "spam", "temp", "dummy", "asdf", "qwerty", "abc", "abcd", "1234", "12345", "noreply", "no-reply", "admin", "user"];
-  if (blocked.some(w => localPart === w || localPart.includes(w))) return { ok: false, reason: "يرجى استخدام بريد Gmail معروف." };
-  return { ok: true, email };
-}
+    let k360PostsMap = {};
+    let k360OrderedKeys = [];
+    let k360VisibleCount = 15;
+    let k360DraftImages = [];
+    let k360AdminMode = "create";
 
-function submitValidatedMessage(event) {
-  event.preventDefault();
-  const nameEl = document.getElementById("senderName");
-  const emailEl = document.getElementById("senderEmail");
-  const subjectEl = document.getElementById("senderSubject");
-  const messageEl = document.getElementById("senderMessage");
-  const statusEl = document.getElementById("contactStatusMsg");
-  const btnEl = document.getElementById("sendMsgBtn");
+    function normalizeText(v) {
+      return String(v || "").replace(/"/g, "").trim();
+    }
 
-  const name = (nameEl.value || "").trim();
-  const subject = (subjectEl.value || "").trim() || "رسالة من موقع k360";
-  const message = (messageEl.value || "").trim();
-  const check = validateKnownGmail(emailEl.value);
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
 
-  if (!check.ok) {
-    statusEl.style.color = "#c62828";
-    statusEl.textContent = check.reason;
-    return;
-  }
-  if (name.length < 3 || message.length < 5) {
-    statusEl.style.color = "#c62828";
-    statusEl.textContent = "يرجى إدخال اسم واضح ونص لا يقل عن 5 أحرف.";
-    return;
-  }
+    function getSavedToken() {
+      try {
+        return sessionStorage.getItem(K360_TOKEN_KEY) || "";
+      } catch (e) {
+        return "";
+      }
+    }
 
-  btnEl.disabled = true;
-  statusEl.style.color = "#0f4e9a";
-  statusEl.textContent = "جاري الإرسال...";
+    function setSavedToken(tok) {
+      try {
+        if (tok) {
+          sessionStorage.setItem(K360_TOKEN_KEY, tok.trim());
+        } else {
+          sessionStorage.removeItem(K360_TOKEN_KEY);
+        }
+      } catch (e) {}
+      updateTokenUiStatus();
+    }
 
-  fetch(buildDbUrl("/siteMessages.json"), {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ name, email: check.email, _subject: subject, message, sentAt: new Date().toISOString() })
-  })
-    .then(r => {
-      if (!r.ok) throw new Error();
-      nameEl.value = "";
-      emailEl.value = "";
-      subjectEl.value = "";
-      messageEl.value = "";
-      statusEl.style.color = "#2e7d32";
-      statusEl.textContent = "تم إرسال رسالتك بنجاح.";
-    })
-    .catch(() => {
-      statusEl.style.color = "#c62828";
-      statusEl.textContent = "تعذر الإرسال حالياً.";
-    })
-    .finally(() => { btnEl.disabled = false; });
-}
+    async function resolveAuthToken() {
+      try {
+        if (firebase.apps.length && firebase.auth && firebase.auth().currentUser) {
+          const freshToken = await firebase.auth().currentUser.getIdToken(false);
+          if (freshToken) {
+            setSavedToken(freshToken);
+            return freshToken;
+          }
+        }
+      } catch (e) {}
+      return getSavedToken();
+    }
 
-syncAdminBarUI();
-enableCopyAndImageProtection();
-loadLiveFeed(false);
-</script>
+    function buildDbUrl(path, withAuth = false) {
+      const cleanPath = String(path || "").replace(/^\/+/, "");
+      const base = `${K360_DB_URL}/${cleanPath}.json`;
+      if (!withAuth) return base;
+      const tok = getSavedToken();
+      return tok ? `${base}?auth=${encodeURIComponent(tok)}` : base;
+    }
 
-<script data-cfasync="false" src="https://bicea.org/14/371c3c390b56250327e975f32d1dab1c"></script>
+    function updateTokenUiStatus() {
+      const btn = document.getElementById("tokenIconBtn");
+      const statusEl = document.getElementById("tokenStatusMsg");
+      const tok = getSavedToken();
+      const user = (firebase.apps.length && firebase.auth) ? firebase.auth().currentUser : null;
+
+      if (btn) {
+        if (tok || user) {
+          btn.classList.add("active-token");
+          btn.textContent = "🔑 التوكن مفعّل";
+        } else {
+          btn.classList.remove("active-token");
+          btn.textContent = "🔑 تسجيل التوكن";
+        }
+      }
+      if (statusEl) {
+        if (user) {
+          statusEl.style.color = "#166534";
+          statusEl.textContent = `حالة التحقق: مسجّل عبر Firebase Auth (${user.email || "حساب الإدارة"}) — التوكن جاهز.`;
+        } else if (tok) {
+          statusEl.style.color = "#166534";
+          statusEl.textContent = "حالة التوكن: مفعّل ومرفق بالطلبات الإدارية.";
+        } else {
+          statusEl.style.color = "#b45309";
+          statusEl.textContent = "حالة التوكن: غير مسجّل — سجّل الدخول بالبريد وكلمة المرور أو ألصق التوكن.";
+        }
+      }
+    }
+
+    function toggleTokenBox() {
+      const box = document.getElementById("k360TokenBox");
+      if (!box) return;
+      box.classList.toggle("open");
+      const input = document.getElementById("adminTokenInput");
+      if (box.classList.contains("open") && input) {
+        input.value = getSavedToken();
+      }
+      updateTokenUiStatus();
+    }
+
+    async function signInWithFirebaseAuth() {
+      const emailEl = document.getElementById("firebaseAuthEmail");
+      const passEl = document.getElementById("firebaseAuthPass");
+      const statusEl = document.getElementById("tokenStatusMsg");
+      const email = emailEl ? emailEl.value.trim() : "";
+      const pass = passEl ? passEl.value : "";
+
+      if (!email || !pass) {
+        if (statusEl) {
+          statusEl.style.color = "#b91c1c";
+          statusEl.textContent = "يرجى إدخال البريد الإلكتروني وكلمة المرور.";
+        }
+        return;
+      }
+      try {
+        if (statusEl) {
+          statusEl.style.color = "#0d47a1";
+          statusEl.textContent = "جاري التحقق من الحساب عبر Firebase Auth...";
+        }
+        const cred = await firebase.auth().signInWithEmailAndPassword(email, pass);
+        const idToken = await cred.user.getIdToken(true);
+        setSavedToken(idToken);
+        if (passEl) passEl.value = "";
+      } catch (err) {
+        if (statusEl) {
+          statusEl.style.color = "#b91c1c";
+          statusEl.textContent = "فشل تسجيل الدخول: " + (err && err.message ? err.message : "تحقق من البيانات");
+        }
+      }
+    }
+
+    function saveAdminToken() {
+      const input = document.getElementById("adminTokenInput");
+      const val = input ? input.value.trim() : "";
+      if (!val) {
+        alert("يرجى لصق رمز التوكن أولاً.");
+        return;
+      }
+      setSavedToken(val);
+      alert("تم حفظ التوكن بنجاح.");
+    }
+
+    async function clearAdminToken() {
+      setSavedToken("");
+      const input = document.getElementById("adminTokenInput");
+      if (input) input.value = "";
+      try {
+        if (firebase.apps.length && firebase.auth && firebase.auth().currentUser) {
+          await firebase.auth().signOut();
+        }
+      } catch (e) {}
+      updateTokenUiStatus();
+    }
+
+    if (firebase.apps.length && firebase.auth) {
+      firebase.auth().onAuthStateChanged(async (user) => {
+        if (user) {
+          try {
+            const tok = await user.getIdToken(false);
+            if (tok) setSavedToken(tok);
+          } catch (e) {}
+        }
+        updateTokenUiStatus();
+      });
+    }
+
+    function isAdminAuthenticated() {
+      try {
+        return sessionStorage.getItem(K360_STORAGE_KEY) === "1";
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function setAdminAuthenticated(state) {
+      try {
+        if (state) sessionStorage.setItem(K360_STORAGE_KEY, "1");
+        else sessionStorage.removeItem(K360_STORAGE_KEY);
+      } catch (e) {}
+      applyAdminUiState();
+    }
+
+    function applyAdminUiState() {
+      const active = isAdminAuthenticated();
+      document.body.classList.toggle("admin-mode", active);
+      const badge = document.getElementById("k360AdminStatusBadge");
+      const btn = document.getElementById("k360TopAdminBtn");
+      const panel = document.getElementById("k360EditPanel");
+      if (badge) badge.textContent = active ? "⚙️ وضع الإدارة مفعّل" : "⚙️ إدارة الموقع";
+      if (btn) btn.textContent = active ? "إغلاق / خروج الإدارة" : "دخول الإدارة / نشر وتعديل خبر";
+      if (panel && !active) panel.classList.remove("open");
+      populateEditSelect();
+      updateTokenUiStatus();
+    }
+
+    function toggleAdminPrompt() {
+      if (isAdminAuthenticated()) {
+        setAdminAuthenticated(false);
+        return;
+      }
+      const code = prompt("أدخل رمز الإدارة المكون من 12 رقماً:");
+      if (code === null) return;
+      if (code.trim() === K360_ADMIN_CODE) {
+        setAdminAuthenticated(true);
+        const panel = document.getElementById("k360EditPanel");
+        if (panel) {
+          panel.classList.add("open");
+          switchAdminMode("create");
+        }
+      } else {
+        alert("الرمز الإداري غير صحيح.");
+      }
+    }
+
+    function switchAdminMode(mode) {
+      k360AdminMode = mode === "edit" ? "edit" : "create";
+      const titleEl = document.getElementById("k360AdminModeTitle");
+      const tabCreate = document.getElementById("tabCreateBtn");
+      const tabEdit = document.getElementById("tabEditBtn");
+      const editSelect = document.getElementById("k360EditSelect");
+      const pubBtn = document.getElementById("k360PublishNewBtn");
+      const saveBtn = document.getElementById("k360SaveEditBtn");
+      const cancelBtn = document.getElementById("k360CancelEditBtn");
+
+      if (tabCreate) tabCreate.classList.toggle("active", k360AdminMode === "create");
+      if (tabEdit) tabEdit.classList.toggle("active", k360AdminMode === "edit");
+
+      if (k360AdminMode === "create") {
+        if (titleEl) titleEl.textContent = "📰 إنشاء خبر جديد (لوحة الأدمن)";
+        if (editSelect) editSelect.style.display = "none";
+        if (pubBtn) pubBtn.style.display = "inline-block";
+        if (saveBtn) saveBtn.style.display = "none";
+        if (cancelBtn) cancelBtn.style.display = "none";
+        clearAdminForm();
+      } else {
+        if (titleEl) titleEl.textContent = "✏️ تعديل خبر قائم (لوحة الأدمن)";
+        if (editSelect) editSelect.style.display = "block";
+        if (pubBtn) pubBtn.style.display = "none";
+        if (saveBtn) saveBtn.style.display = "inline-block";
+        if (cancelBtn) cancelBtn.style.display = "inline-block";
+        populateEditSelect();
+      }
+    }
+
+    function clearAdminForm() {
+      const t = document.getElementById("k360AdminTitle");
+      const b = document.getElementById("k360AdminBody");
+      const f = document.getElementById("k360AdminImage");
+      const st = document.getElementById("k360AdminStatus");
+      if (t) t.value = "";
+      if (b) b.value = "";
+      if (f) f.value = "";
+      if (st) st.textContent = "";
+      k360DraftImages = [];
+      renderDraftImages();
+    }
+
+    function renderDraftImages() {
+      const wrap = document.getElementById("k360AdminImagePreview");
+      if (!wrap) return;
+      wrap.innerHTML = "";
+      k360DraftImages.forEach((src, idx) => {
+        const item = document.createElement("div");
+        item.className = "k360-thumb-item";
+        const img = document.createElement("img");
+        img.src = src;
+        const rm = document.createElement("button");
+        rm.type = "button";
+        rm.className = "k360-thumb-remove";
+        rm.textContent = "×";
+        rm.onclick = () => {
+          k360DraftImages.splice(idx, 1);
+          renderDraftImages();
+        };
+        item.appendChild(img);
+        item.appendChild(rm);
+        wrap.appendChild(item);
+      });
+    }
+
+    function handleAdminImageFiles(ev) {
+      const files = Array.from((ev && ev.target && ev.target.files) || []);
+      if (!files.length) return;
+      files.forEach((file) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            const maxW = 860;
+            let w = img.width;
+            let h = img.height;
+            if (w > maxW) {
+              h = Math.round((h * maxW) / w);
+              w = maxW;
+            }
+            const canvas = document.createElement("canvas");
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, w, h);
+            const compressed = canvas.toDataURL("image/jpeg", 0.72);
+            k360DraftImages.push(compressed);
+            renderDraftImages();
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function populateEditSelect() {
+      const sel = document.getElementById("k360EditSelect");
+      if (!sel) return;
+      sel.innerHTML = '<option value="">-- اختر خبراً لتعديله --</option>';
+      k360OrderedKeys.forEach((key) => {
+        const p = k360PostsMap[key];
+        if (!p) return;
+        const opt = document.createElement("option");
+        opt.value = key;
+        opt.textContent = normalizeText(p.title) || key;
+        sel.appendChild(opt);
+      });
+    }
+
+    function loadSelectedPostForEdit(specificKey) {
+      const sel = document.getElementById("k360EditSelect");
+      const key = specificKey || (sel ? sel.value : "");
+      if (!key || !k360PostsMap[key]) return;
+      const post = k360PostsMap[key];
+      const t = document.getElementById("k360AdminTitle");
+      const b = document.getElementById("k360AdminBody");
+      if (t) t.value = normalizeText(post.title);
+      if (b) {
+        const paras = Array.isArray(post.paragraphs)
+          ? post.paragraphs.map((x) => normalizeText(x)).filter(Boolean)
+          : [normalizeText(post.body || post.content || "")].filter(Boolean);
+        b.value = paras.join("\n\n");
+      }
+      if (Array.isArray(post.images) && post.images.length) {
+        k360DraftImages = post.images.slice();
+      } else if (post.image) {
+        k360DraftImages = [post.image];
+      } else {
+        k360DraftImages = [];
+      }
+      renderDraftImages();
+    }
+
+    function startEditPost(key) {
+      if (!isAdminAuthenticated()) return;
+      const panel = document.getElementById("k360EditPanel");
+      if (panel) panel.classList.add("open");
+      switchAdminMode("edit");
+      const sel = document.getElementById("k360EditSelect");
+      if (sel) sel.value = key;
+      loadSelectedPostForEdit(key);
+      if (panel) panel.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    async function publishNewPost() {
+      if (!isAdminAuthenticated()) {
+        alert("يرجى تسجيل الدخول للإدارة أولاً.");
+        return;
+      }
+      await resolveAuthToken();
+      const title = normalizeText(document.getElementById("k360AdminTitle")?.value);
+      const rawBody = normalizeText(document.getElementById("k360AdminBody")?.value);
+      const statusEl = document.getElementById("k360AdminStatus");
+
+      if (!title || !rawBody) {
+        if (statusEl) {
+          statusEl.style.color = "#b91c1c";
+          statusEl.textContent = "يرجى إدخال عنوان الخبر ونصه.";
+        }
+        return;
+      }
+
+      const paragraphs = rawBody
+        .split(/\n+/)
+        .map((p) => normalizeText(p))
+        .filter(Boolean);
+
+      const postId = "post_" + Date.now();
+      const payload = {
+        id: postId,
+        title,
+        paragraphs,
+        images: k360DraftImages.slice(),
+        image: k360DraftImages[0] || "",
+        date: new Date().toLocaleString("ar-EG"),
+        timestamp: Date.now()
+      };
+
+      try {
+        if (statusEl) {
+          statusEl.style.color = "#0d47a1";
+          statusEl.textContent = "جاري نشر الخبر...";
+        }
+        const res = await fetch(buildDbUrl(`posts/${postId}`, true), {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        if (statusEl) {
+          statusEl.style.color = "#166534";
+          statusEl.textContent = "تم نشر الخبر بنجاح!";
+        }
+        clearAdminForm();
+        await loadLiveFeed(true);
+      } catch (err) {
+        if (statusEl) {
+          statusEl.style.color = "#b91c1c";
+          statusEl.textContent = "تعذر نشر الخبر حالياً، تأكد من تسجيل الدخول أو التوكن أو الاتصال.";
+        }
+      }
+    }
+
+    async function saveEditedPost() {
+      if (!isAdminAuthenticated()) return;
+      await resolveAuthToken();
+      const sel = document.getElementById("k360EditSelect");
+      const key = sel ? sel.value : "";
+      const title = normalizeText(document.getElementById("k360AdminTitle")?.value);
+      const rawBody = normalizeText(document.getElementById("k360AdminBody")?.value);
+      const statusEl = document.getElementById("k360AdminStatus");
+
+      if (!key || !title || !rawBody) {
+        if (statusEl) {
+          statusEl.style.color = "#b91c1c";
+          statusEl.textContent = "اختر خبراً وتأكد من تعبئة العنوان والنص.";
+        }
+        return;
+      }
+
+      const existing = k360PostsMap[key] || {};
+      const paragraphs = rawBody
+        .split(/\n+/)
+        .map((p) => normalizeText(p))
+        .filter(Boolean);
+
+      const updated = {
+        ...existing,
+        title,
+        paragraphs,
+        images: k360DraftImages.slice(),
+        image: k360DraftImages[0] || "",
+        updatedAt: Date.now()
+      };
+
+      try {
+        if (statusEl) {
+          statusEl.style.color = "#0d47a1";
+          statusEl.textContent = "جاري حفظ التعديلات...";
+        }
+        const res = await fetch(buildDbUrl(`posts/${key}`, true), {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(updated)
+        });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        if (statusEl) {
+          statusEl.style.color = "#166534";
+          statusEl.textContent = "تم حفظ التعديل بنجاح!";
+        }
+        await loadLiveFeed(true);
+      } catch (err) {
+        if (statusEl) {
+          statusEl.style.color = "#b91c1c";
+          statusEl.textContent = "تعذر حفظ التعديل، تحقق من صلاحية الدخول أو التوكن.";
+        }
+      }
+    }
+
+    async function deletePost(key) {
+      if (!isAdminAuthenticated()) return;
+      if (!confirm("هل أنت متأكد من حذف هذا الخبر نهائياً؟")) return;
+      await resolveAuthToken();
+      try {
+        const res = await fetch(buildDbUrl(`posts/${key}`, true), { method: "DELETE" });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        await loadLiveFeed(true);
+      } catch (err) {
+        alert("تعذر حذف الخبر، تحقق من صلاحية الدخول أو التوكن.");
+      }
+    }
+
+    function toggleBody(key) {
+      const el = document.getElementById("body_" + key);
+      if (el) el.classList.toggle("open");
+    }
+
+    function copyPostLink(key) {
+      const url = `${location.origin}${location.pathname}#post_${encodeURIComponent(key)}`;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(() => alert("تم نسخ رابط الخبر."));
+      } else {
+        prompt("انسخ الرابط:", url);
+      }
+    }
+
+    function renderTicker(keys) {
+      const ticker = document.getElementById("newsTickerMove");
+      if (!ticker) return;
+      const topKeys = keys.slice(0, 15);
+      if (!topKeys.length) {
+        ticker.textContent = "أهلاً بكم في موقع krater360 الإخباري";
+        return;
+      }
+      ticker.innerHTML = topKeys
+        .map((k) => {
+          const t = escapeHtml(normalizeText(k360PostsMap[k]?.title || ""));
+          return `<a href="#post_${encodeURIComponent(k)}">• ${t}</a>`;
+        })
+        .join(" ");
+    }
+
+    function renderPosts() {
+      const feed = document.getElementById("newsFeed");
+      if (!feed) return;
+      if (!k360OrderedKeys.length) {
+        feed.innerHTML = '<p style="text-align:center; color:#475569;">لا توجد أخبار منشورة حالياً.</p>';
+        return;
+      }
+
+      const sliceKeys = k360OrderedKeys.slice(0, k360VisibleCount);
+      let html = "";
+
+      sliceKeys.forEach((key, index) => {
+        const post = k360PostsMap[key] || {};
+        const title = escapeHtml(normalizeText(post.title || "بدون عنوان"));
+        const dateStr = escapeHtml(normalizeText(post.date || ""));
+        const views = Number(post.views || 0);
+        const imgs = Array.isArray(post.images) && post.images.length
+          ? post.images
+          : (post.image ? [post.image] : []);
+
+        const paras = Array.isArray(post.paragraphs) && post.paragraphs.length
+          ? post.paragraphs.map((p) => `<p>${escapeHtml(normalizeText(p))}</p>`).join("")
+          : `<p>${escapeHtml(normalizeText(post.body || post.content || ""))}</p>`;
+
+        const mediaHtml = imgs.length
+          ? `<div class="k360-news-media">${imgs.map((src) => `<img src="${escapeHtml(src)}" alt="${title}" loading="lazy">`).join("")}</div>`
+          : "";
+
+        html += `
+          <article class="news-card" id="post_${escapeURIComponent(key)}">
+            <div class="k360-news-topbar">
+              <span class="k360-news-badge">🗞️ krater360</span>
+              <span class="k360-card-en-brand">K360</span>
+              <span class="news-date">${dateStr} <span class="k360-post-views">| 👁️ ${views}</span></span>
+            </div>
+            ${mediaHtml}
+            <div class="k360-news-main">
+              <h2>${title}</h2>
+              <div class="news-actions">
+                <button type="button" class="btn-read-more" onclick="toggleBody('${escapeHtml(key)}')">قراءة المزيد</button>
+                <button type="button" class="btn-copy-link" onclick="copyPostLink('${escapeHtml(key)}')">نسخ الرابط</button>
+                <button type="button" class="btn-edit-post" onclick="startEditPost('${escapeHtml(key)}')">تعديل</button>
+                <button type="button" class="btn-delete-post" onclick="deletePost('${escapeHtml(key)}')">حذف</button>
+              </div>
+              <div class="news-body" id="body_${escapeHtml(key)}">
+                ${paras}
+              </div>
+              <div class="k360-news-footer">
+                <span>منصة الأخبار والتحليلات</span>
+                <span class="k360-news-source">krater360</span>
+              </div>
+            </div>
+          </article>
+        `;
+
+        if ((index + 1) % 15 === 0 && (index + 1) < k360OrderedKeys.length) {
+          html += `
+            <div class="k360-more-divider">
+              <span class="k360-more-label">المزيد من الأخبار متوفرة</span>
+              <button type="button" class="btn-more-news" onclick="showMoreNews()">عرض المزيد من الأخبار</button>
+            </div>
+          `;
+        }
+      });
+
+      if (k360VisibleCount < k360OrderedKeys.length && k360OrderedKeys.length % 15 !== 0) {
+        html += `
+          <div class="k360-more-divider">
+            <span class="k360-more-label">المزيد من الأخبار متوفرة</span>
+            <button type="button" class="btn-more-news" onclick="showMoreNews()">عرض المزيد من الأخبار</button>
+          </div>
+        `;
+      }
+
+      feed.innerHTML = html;
+    }
+
+    function showMoreNews() {
+      k360VisibleCount += 15;
+      renderPosts();
+    }
+
+    async function loadHeaderAds() {
+      try {
+        const res = await fetch(buildDbUrl("settings/headerAds", false));
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!data) return;
+        [1, 2].forEach((num) => {
+          const slot = document.getElementById("headerAdSlot" + num);
+          const item = data["slot" + num] || data[num];
+          if (slot && item && (item.text || item.image || item.url)) {
+            const imgTag = item.image ? `<img src="${escapeHtml(item.image)}" alt="إعلان">` : "";
+            const txtTag = item.text ? `<span>${escapeHtml(item.text)}</span>` : "";
+            const inner = `${imgTag}${txtTag}`;
+            slot.innerHTML = item.url
+              ? `<a href="${escapeHtml(item.url)}" target="_blank" rel="noopener">${inner}</a>`
+              : inner;
+          }
+        });
+      } catch (e) {}
+    }
+
+    async function loadLiveFeed(force = false) {
+      const feed = document.getElementById("newsFeed");
+      try {
+        const url = buildDbUrl("posts", false) + (force ? `?_=${Date.now()}` : "");
+        const res = await fetch(url);
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const raw = await res.json();
+        k360PostsMap = (raw && typeof raw === "object") ? raw : {};
+        k360OrderedKeys = Object.keys(k360PostsMap).sort((a, b) => {
+          const ta = Number(k360PostsMap[a]?.timestamp || 0);
+          const tb = Number(k360PostsMap[b]?.timestamp || 0);
+          if (tb !== ta) return tb - ta;
+          return String(b).localeCompare(String(a));
+        });
+        renderTicker(k360OrderedKeys);
+        renderPosts();
+        populateEditSelect();
+      } catch (err) {
+        if (feed) {
+          feed.innerHTML = '<p style="text-align:center; color:#b91c1c; font-weight:700;">تعذر تحميل الأخبار حالياً، حاول التحديث مجدداً.</p>';
+        }
+      }
+    }
+
+    async function sendSiteMessage(ev) {
+      ev.preventDefault();
+      const name = normalizeText(document.getElementById("senderName")?.value);
+      const email = normalizeText(document.getElementById("senderEmail")?.value);
+      const message = normalizeText(document.getElementById("senderMessage")?.value);
+      const statusEl = document.getElementById("mailStatus");
+      const btn = document.getElementById("btnMailSend");
+
+      if (!name || !message) return;
+
+      try {
+        if (btn) btn.disabled = true;
+        if (statusEl) {
+          statusEl.style.color = "#0d47a1";
+          statusEl.textContent = "جاري إرسال الرسالة...";
+        }
+        const res = await fetch(buildDbUrl("siteMessages", false), {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            name,
+            email,
+            message,
+            createdAt: new Date().toLocaleString("ar-EG"),
+            timestamp: Date.now()
+          })
+        });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        if (statusEl) {
+          statusEl.style.color = "#166534";
+          statusEl.textContent = "تم إرسال رسالتك بنجاح، شكراً لتواصلك.";
+        }
+        document.getElementById("senderName").value = "";
+        document.getElementById("senderEmail").value = "";
+        document.getElementById("senderMessage").value = "";
+      } catch (err) {
+        if (statusEl) {
+          statusEl.style.color = "#b91c1c";
+          statusEl.textContent = "تعذر إرسال الرسالة حالياً، حاول مرة أخرى.";
+        }
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    document.addEventListener("contextmenu", (e) => {
+      if (!isAdminAuthenticated()) e.preventDefault();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (!isAdminAuthenticated() && (e.ctrlKey || e.metaKey) && ["u", "s", "i", "j"].includes(e.key.toLowerCase())) {
+        e.preventDefault();
+      }
+    });
+
+    applyAdminUiState();
+    loadHeaderAds();
+    loadLiveFeed();
+  </script>
 </body>
 </html>
