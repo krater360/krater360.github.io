@@ -19,6 +19,8 @@
   <link rel="icon" type="image/svg+xml" href="https://krater360.github.io/favicon.svg">
   <meta property="og:locale" content="ar_AR">
   <meta property="og:url" content="https://krater360.github.io/">
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
   <style>
     :root {
       --blue: #0b3c8a;
@@ -493,6 +495,7 @@
       display: flex;
       gap: 8px;
       flex-wrap: wrap;
+      align-items: center;
     }
     .k360-tab-btn {
       background: #e2e8f0;
@@ -507,6 +510,70 @@
     .k360-tab-btn.active {
       background: #0d47a1;
       color: #ffffff;
+    }
+    .k360-token-icon-btn {
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #f59e0b;
+      padding: 7px 12px;
+      border-radius: 7px;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .k360-token-icon-btn.active-token {
+      background: #dcfce7;
+      color: #166534;
+      border-color: #16a34a;
+    }
+    .k360-token-box {
+      display: none;
+      background: #f8fafc;
+      border: 1px solid #93c5fd;
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+    .k360-token-box.open { display: block; }
+    .k360-token-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-top: 8px;
+    }
+    .k360-token-row input {
+      flex: 1;
+      min-width: 180px;
+      padding: 8px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 13px;
+      color: #0f172a;
+      background: #ffffff;
+    }
+    .k360-token-save-btn {
+      background: #0f766e;
+      color: #ffffff;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 6px;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .k360-token-clear-btn {
+      background: #b91c1c;
+      color: #ffffff;
+      border: none;
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
     }
     .k360-admin-grid {
       display: flex;
@@ -708,9 +775,19 @@
         <div class="k360-admin-tabs">
           <button type="button" class="k360-tab-btn active" id="tabCreateBtn" onclick="switchAdminMode('create')">➕ إنشاء خبر جديد</button>
           <button type="button" class="k360-tab-btn" id="tabEditBtn" onclick="switchAdminMode('edit')">✏️ تعديل خبر</button>
+          <button type="button" class="k360-token-icon-btn" id="tokenIconBtn" onclick="toggleTokenBox()" title="تسجيل التوكن">🔑 تسجيل التوكن</button>
         </div>
       </div>
 
+      <div class="k360-token-box" id="k360TokenBox">
+        <div style="font-size:12.5px; font-weight:800; color:#0f172a;">🔑 تسجيل رمز التوكن (Firebase Token) لقاعدة بيانات krater360</div>
+        <div class="k360-token-row">
+          <input type="password" id="adminTokenInput" placeholder="ألصق رمز التوكن هنا...">
+          <button type="button" class="k360-token-save-btn" onclick="saveAdminToken()">حفظ التوكن</button>
+          <button type="button" class="k360-token-clear-btn" onclick="clearAdminToken()">مسح التوكن</button>
+        </div>
+        <div class="mail-status" id="tokenStatusMsg" style="color:#475569;">حالة التوكن: غير مسجّل</div>
+      </div>
       <div class="k360-admin-grid">
         <div id="editSelectWrapper" style="display:none;">
           <label for="editPostSelect" style="display:block; font-size:12px; font-weight:700; margin-bottom:4px;">اختر الخبر المراد تعديله</label>
@@ -815,6 +892,7 @@ const DB_URL = "https://krater360-2019f-default-rtdb.firebaseio.com";
 const CACHE_POSTS_KEY = "k360_cached_posts_v3";
 const CACHE_VIEWS_KEY = "k360_cached_views_v3";
 const CACHE_ADS_KEY = "k360_cached_ads_v3";
+const SESSION_TOKEN_KEY = "k360_admin_auth_token";
 const NEWS_BATCH_SIZE = 15;
 let currentPostsMap = {};
 let latestPostsData = null;
@@ -823,6 +901,91 @@ let visibleNewsLimit = NEWS_BATCH_SIZE;
 let adminPanelMode = "create";
 let uploadedPhoneImages = [];
 let manualUrlImages = [];
+
+function getStoredAdminToken() {
+  try {
+    return String(sessionStorage.getItem(SESSION_TOKEN_KEY) || "").trim();
+  } catch (_) {
+    return "";
+  }
+}
+
+function setStoredAdminToken(tok) {
+  try {
+    const clean = String(tok || "").trim();
+    if (clean) sessionStorage.setItem(SESSION_TOKEN_KEY, clean);
+    else sessionStorage.removeItem(SESSION_TOKEN_KEY);
+  } catch (_) {}
+  updateTokenStatusUI();
+}
+
+function buildDbUrl(path) {
+  const token = getStoredAdminToken();
+  const base = `${DB_URL}${path}`;
+  if (!token) return base;
+  return base + (base.includes("?") ? "&" : "?") + "auth=" + encodeURIComponent(token);
+}
+
+function updateTokenStatusUI() {
+  const token = getStoredAdminToken();
+  const statusEl = document.getElementById("tokenStatusMsg");
+  const btnEl = document.getElementById("tokenIconBtn");
+  const inpEl = document.getElementById("adminTokenInput");
+
+  if (btnEl) {
+    btnEl.classList.toggle("active-token", !!token);
+    btnEl.textContent = token ? "🔑 التوكن مفعّل" : "🔑 تسجيل التوكن";
+  }
+  if (statusEl) {
+    if (token) {
+      statusEl.style.color = "#15803d";
+      statusEl.textContent = "حالة التوكن: مسجّل ومفعّل للجلسة الحالية.";
+    } else {
+      statusEl.style.color = "#475569";
+      statusEl.textContent = "حالة التوكن: غير مسجّل";
+    }
+  }
+  if (inpEl && !inpEl.value && token) {
+    inpEl.value = token;
+  }
+}
+
+function toggleTokenBox() {
+  const boxEl = document.getElementById("k360TokenBox");
+  if (!boxEl) return;
+  boxEl.classList.toggle("open");
+  updateTokenStatusUI();
+}
+
+function saveAdminToken() {
+  const inpEl = document.getElementById("adminTokenInput");
+  const statusEl = document.getElementById("tokenStatusMsg");
+  const val = inpEl ? String(inpEl.value || "").trim() : "";
+  if (!val) {
+    if (statusEl) {
+      statusEl.style.color = "#c62828";
+      statusEl.textContent = "يرجى إدخال رمز التوكن أولاً.";
+    }
+    return;
+  }
+  setStoredAdminToken(val);
+  if (statusEl) {
+    statusEl.style.color = "#15803d";
+    statusEl.textContent = "تم حفظ التوكن بنجاح وسيُستخدم في طلبات Firebase.";
+  }
+  loadLiveFeed(false);
+}
+
+function clearAdminToken() {
+  const inpEl = document.getElementById("adminTokenInput");
+  const statusEl = document.getElementById("tokenStatusMsg");
+  if (inpEl) inpEl.value = "";
+  setStoredAdminToken("");
+  if (statusEl) {
+    statusEl.style.color = "#b91c1c";
+    statusEl.textContent = "تم مسح التوكن.";
+  }
+}
 
 function escapeText(str) {
   return String(str || "")
@@ -887,9 +1050,12 @@ function copyNewsLink(postId) {
 
 function deletePost(postId) {
   if (!confirm("هل تريد حذف هذا المنشور من Firebase؟")) return;
-  fetch(`${DB_URL}/posts/${encodeURIComponent(postId)}.json`, { method: "DELETE" })
-    .then(() => loadLiveFeed(false))
-    .catch(() => alert("تعذر حذف المنشور"));
+  fetch(buildDbUrl(`/posts/${encodeURIComponent(postId)}.json`), { method: "DELETE" })
+    .then(r => {
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return loadLiveFeed(false);
+    })
+    .catch(() => alert("تعذر حذف المنشور (تحقق من تسجيل التوكن أو الصلاحيات)"));
 }
 
 function isValidAdminCode(raw) {
@@ -925,6 +1091,7 @@ function syncAdminBarUI() {
     if (!isLoggedIn) topBtn.textContent = "دخول الإدارة / نشر وتعديل خبر";
     else topBtn.textContent = isPanelOpen ? "إخفاء لوحة الإدارة" : "إظهار لوحة الإدارة";
   }
+  updateTokenStatusUI();
 }
 
 function getCombinedImagesList() {
@@ -1218,7 +1385,7 @@ function publishNewPost() {
   statusEl.style.color = "#0f4e9a";
   statusEl.textContent = "جاري رفع الخبر والصور إلى Firebase...";
 
-  fetch(`${DB_URL}/posts/${encodeURIComponent(postId)}.json`, {
+  fetch(buildDbUrl(`/posts/${encodeURIComponent(postId)}.json`), {
     method: "PUT",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(newPayload)
@@ -1232,7 +1399,7 @@ function publishNewPost() {
     })
     .catch(() => {
       statusEl.style.color = "#c62828";
-      statusEl.textContent = "تعذر نشر الخبر حالياً، تأكد من الاتصال أو حجم الصور.";
+      statusEl.textContent = "تعذر نشر الخبر حالياً، تأكد من الاتصال أو التوكن أو حجم الصور.";
     })
     .finally(() => {
       if (btnEl) btnEl.disabled = false;
@@ -1283,7 +1450,7 @@ function savePostEdit() {
   statusEl.style.color = "#0f4e9a";
   statusEl.textContent = "جاري حفظ التعديلات...";
 
-  fetch(`${DB_URL}/posts/${encodeURIComponent(postId)}.json`, {
+  fetch(buildDbUrl(`/posts/${encodeURIComponent(postId)}.json`), {
     method: "PUT",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(updatedPayload)
@@ -1296,7 +1463,7 @@ function savePostEdit() {
     })
     .catch(() => {
       statusEl.style.color = "#c62828";
-      statusEl.textContent = "تعذر حفظ التعديلات حالياً.";
+      statusEl.textContent = "تعذر حفظ التعديلات حالياً (تحقق من التوكن).";
     });
 }
 
@@ -1335,10 +1502,10 @@ function recordPostView(postId) {
   if (sessionStorage.getItem(viewedKey)) return;
   sessionStorage.setItem(viewedKey, "1");
 
-  fetchWithTimeout(`${DB_URL}/views/${encodeURIComponent(postId)}.json`)
+  fetchWithTimeout(buildDbUrl(`/views/${encodeURIComponent(postId)}.json`))
     .then(current => {
       const nextVal = (Number(current) || 0) + 1;
-      return fetch(`${DB_URL}/views/${encodeURIComponent(postId)}.json`, {
+      return fetch(buildDbUrl(`/views/${encodeURIComponent(postId)}.json`), {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(nextVal)
@@ -1517,9 +1684,9 @@ function loadLiveFeed(showToast = false) {
   if (cachedPosts) renderNews(cachedPosts, cachedViews, true);
 
   Promise.all([
-    fetchWithTimeout(`${DB_URL}/posts.json`).catch(() => cachedPosts),
-    fetchWithTimeout(`${DB_URL}/views.json`).catch(() => cachedViews),
-    fetchWithTimeout(`${DB_URL}/settings/headerAds.json`).catch(() => cachedAds)
+    fetchWithTimeout(buildDbUrl("/posts.json")).catch(() => cachedPosts),
+    fetchWithTimeout(buildDbUrl("/views.json")).catch(() => cachedViews),
+    fetchWithTimeout(buildDbUrl("/settings/headerAds.json")).catch(() => cachedAds)
   ]).then(([postsData, viewsData, adsData]) => {
     try {
       if (postsData) localStorage.setItem(CACHE_POSTS_KEY, JSON.stringify(postsData));
@@ -1532,7 +1699,7 @@ function loadLiveFeed(showToast = false) {
 
     const feedEl = document.getElementById("newsFeed");
     if (feedEl && !postsData && !cachedPosts) {
-      feedEl.innerHTML = "<p style='text-align:center; color:#475569;'>تعذر جلب الأخبار من Firebase حالياً، اضغط تحديث الأخبار أو تحقق من الاتصال.</p>";
+      feedEl.innerHTML = "<p style='text-align:center; color:#475569;'>تعذر جلب الأخبار من Firebase حالياً، اضغط تحديث الأخبار أو تحقق من الاتصال أو التوكن.</p>";
     }
     if (showToast) alert("تم تحديث الأخبار");
   });
@@ -1583,7 +1750,7 @@ function submitValidatedMessage(event) {
   statusEl.style.color = "#0f4e9a";
   statusEl.textContent = "جاري الإرسال...";
 
-  fetch(`${DB_URL}/siteMessages.json`, {
+  fetch(buildDbUrl("/siteMessages.json"), {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ name, email: check.email, _subject: subject, message, sentAt: new Date().toISOString() })
